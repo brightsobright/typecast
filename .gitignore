@@ -1,0 +1,9 @@
+# Godot 4+ cache and Android artifacts (keep *.import tracked)
+.godot/
+.nomedia
+.import/
+
+# Export secrets and local junk
+export_credentials.cfg
+*.tmp
+.DS_Store
