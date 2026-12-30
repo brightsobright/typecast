@@ -1,0 +1,563 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Theme" path="res://theme/typecast_theme.tres" id="1_theme"]
+[ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
+[ext_resource type="Script" path="res://scripts/woodcut_panel.gd" id="3_woodcut"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_groove"]
+content_margin_left = 10.0
+content_margin_top = 10.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+bg_color = Color(0.0980392, 0.121569, 0.113725, 1)
+border_width_left = 1
+border_width_top = 2
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.427451, 0.482353, 0.462745, 1)
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_tray_slot"]
+bg_color = Color(0.0980392, 0.121569, 0.113725, 0.85)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.427451, 0.482353, 0.462745, 0.55)
+corner_detail = 1
+anti_aliasing = false
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_space_slot"]
+bg_color = Color(0.0980392, 0.121569, 0.113725, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.427451, 0.482353, 0.462745, 0.8)
+corner_detail = 1
+anti_aliasing = false
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("1_theme")
+script = ExtResource("2_main")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0392157, 0.0509804, 0.0470588, 1)
+
+[node name="AmbientLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="DustMotes" type="CPUParticles2D" parent="AmbientLayer"]
+position = Vector2(180, 320)
+amount = 18
+lifetime = 6.5
+preprocess = 3.0
+emission_shape = 3
+emission_rect_extents = Vector2(180, 320)
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, -2)
+initial_velocity_min = 3.0
+initial_velocity_max = 9.0
+scale_amount_min = 1.0
+scale_amount_max = 2.0
+color = Color(0.862745, 0.901961, 0.878431, 0.22)
+
+[node name="CandleVignette" type="ColorRect" parent="AmbientLayer"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.427451, 0.482353, 0.462745, 0.04)
+
+[node name="SafeAreaMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="TomeColumn" type="VBoxContainer" parent="SafeAreaMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="TopCrestPlaque" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.3
+mouse_filter = 2
+script = ExtResource("3_woodcut")
+show_rivets = true
+show_hatching = true
+recessed = false
+
+[node name="CrestMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/TopCrestPlaque"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="CrestContent" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TopCrestPlaque/CrestMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="EyebrowLabel" type="Label" parent="SafeAreaMargin/TomeColumn/TopCrestPlaque/CrestMargin/CrestContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 9
+text = "MOVABLE LEAD-TYPE"
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="SafeAreaMargin/TomeColumn/TopCrestPlaque/CrestMargin/CrestContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 28
+text = "TYPECAST"
+horizontal_alignment = 1
+
+[node name="TitleRule" type="HSeparator" parent="SafeAreaMargin/TomeColumn/TopCrestPlaque/CrestMargin/CrestContent"]
+custom_minimum_size = Vector2(180, 2)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="SubtitleLabel" type="Label" parent="SafeAreaMargin/TomeColumn/TopCrestPlaque/CrestMargin/CrestContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 10
+text = "M1 PR#1 — FRAME & THEME"
+horizontal_alignment = 1
+
+[node name="ComposingStickZone" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.28
+mouse_filter = 2
+script = ExtResource("3_woodcut")
+show_rivets = true
+show_hatching = false
+recessed = true
+
+[node name="StickMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="StickContent" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="StickCaption" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 9
+text = "COMPOSING STICK"
+horizontal_alignment = 1
+
+[node name="GroovePanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_groove")
+
+[node name="TypeBlockRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="TypeBlockT" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow"]
+custom_minimum_size = Vector2(46, 52)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_woodcut")
+show_rivets = false
+show_hatching = false
+recessed = false
+inner_rule_inset = 2
+
+[node name="LabelT" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow/TypeBlockT"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "T"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TypeBlockY" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow"]
+custom_minimum_size = Vector2(46, 52)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_woodcut")
+show_rivets = false
+show_hatching = false
+recessed = false
+inner_rule_inset = 2
+
+[node name="LabelY" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow/TypeBlockY"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "Y"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TypeBlockP" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow"]
+custom_minimum_size = Vector2(46, 52)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_woodcut")
+show_rivets = false
+show_hatching = false
+recessed = false
+inner_rule_inset = 2
+
+[node name="LabelP" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow/TypeBlockP"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "P"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TypeBlockE" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow"]
+custom_minimum_size = Vector2(46, 52)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_woodcut")
+show_rivets = false
+show_hatching = false
+recessed = false
+inner_rule_inset = 2
+
+[node name="LabelE" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/GroovePanel/TypeBlockRow/TypeBlockE"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 22
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="StickHint" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 0.72)
+theme_override_font_sizes/font_size = 8
+text = "PREVIEW ONLY — INPUT & AUDIO IN PR #2"
+horizontal_alignment = 1
+
+[node name="TypeTrayZone" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 0.42
+mouse_filter = 2
+script = ExtResource("3_woodcut")
+show_rivets = true
+show_hatching = true
+recessed = true
+
+[node name="TrayMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 12
+
+[node name="TrayContent" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="TrayCaption" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 9
+text = "TYPE TRAY PREVIEW"
+horizontal_alignment = 1
+
+[node name="TrayRow1" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Slot1" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot2" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot3" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot4" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot5" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot6" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot7" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot8" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot9" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot10" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="TrayRow2" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Row2PadL" type="Control" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Slot1" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot2" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot3" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot4" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot5" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot6" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot7" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot8" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot9" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Row2PadR" type="Control" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(10, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="TrayRow3" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Row3PadL" type="Control" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Slot1" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot2" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot3" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot4" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot5" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot6" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Slot7" type="Panel" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(26, 38)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_tray_slot")
+
+[node name="Row3PadR" type="Control" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SpaceRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="SpaceSlot" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/SpaceRow"]
+custom_minimum_size = Vector2(204, 34)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_space_slot")
+
+[node name="SpaceLabel" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/SpaceRow/SpaceSlot"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 0.85)
+theme_override_font_sizes/font_size = 10
+text = "SPACE"
+horizontal_alignment = 1
+vertical_alignment = 1
