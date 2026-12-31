@@ -59,7 +59,7 @@ const COLOR_BONE: Color = Color(0.862745, 0.901961, 0.878431, 1.0)         # #DC
 @export var press_drop_px: float = 0.0:
 	set(value):
 		press_drop_px = value
-		_apply_child_drop_offset()
+		_apply_child_offsets()
 		queue_redraw()
 
 @export var rim_flash: float = 0.0:

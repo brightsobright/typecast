@@ -42,9 +42,45 @@ ONREADY_GETNODE_RE: re.Pattern[str] = re.compile(r'@onready\b[^#\n]*?\bget_node\
 
 RISKY_WALRUS_GET_RE: re.Pattern[str] = re.compile(r':=\s*[^#\n]*\.get\s*\(')
 RISKY_WALRUS_INDEX_RE: re.Pattern[str] = re.compile(r':=\s*[^#\n]*\[[^\]\n]+\]')
+RISKY_WALRUS_JSON_RE: re.Pattern[str] = re.compile(r':=\s*[^#\n]*\bJSON\.parse_string\s*\(')
+RISKY_WALRUS_LOAD_RE: re.Pattern[str] = re.compile(r':=\s*[^#\n]*(?<![A-Za-z0-9_.])\bload\s*\(')
+RISKY_WALRUS_INST_RE: re.Pattern[str] = re.compile(r':=\s*[^#\n]*\.instantiate\s*\(')
 SHADOW_ORD_RE: re.Pattern[str] = re.compile(r'\b(?:var|const)\s+ord\b|\bfunc\s+[A-Za-z0-9_]*\([^)]*\bord\b')
 VIRTUAL_JOYSTICK_RE: re.Pattern[str] = re.compile(r'\bclass_name\s+VirtualJoystick\b')
 UID_RE: re.Pattern[str] = re.compile(r'uid://[A-Za-z0-9_]+')
+FUNC_DECL_RE: re.Pattern[str] = re.compile(r'^\s*(?:static\s+)?func\s+([A-Za-z_][A-Za-z0-9_]*)\s*\(')
+PRIVATE_CALL_RE: re.Pattern[str] = re.compile(r'(?<![A-Za-z0-9_.])(_[A-Za-z][A-Za-z0-9_]*)\s*\(')
+
+GODOT_VIRTUAL_METHODS: Set[str] = {
+    "_ready",
+    "_process",
+    "_physics_process",
+    "_draw",
+    "_input",
+    "_gui_input",
+    "_unhandled_input",
+    "_unhandled_key_input",
+    "_notification",
+    "_init",
+    "_enter_tree",
+    "_exit_tree",
+    "_get",
+    "_set",
+    "_get_property_list",
+    "_to_string",
+}
+
+REQUIRED_PROJECT_SETTINGS: Tuple[Tuple[str, str], ...] = (
+    ("import/use_multiple_threads", "false"),
+    ("renderer/rendering_method", '"gl_compatibility"'),
+    ("renderer/rendering_method.mobile", '"gl_compatibility"'),
+    ("window/size/viewport_width", "360"),
+    ("window/size/viewport_height", "640"),
+    ("textures/canvas_textures/default_texture_filter", "0"),
+    ("window/stretch/mode", '"viewport"'),
+    ("window/stretch/aspect", '"expand"'),
+    ("run/main_scene", '"res://scenes/main.tscn"'),
+)
 
 FORBIDDEN_RENDER_TOKENS: Tuple[str, ...] = (
     "GPUParticles2D",
@@ -351,6 +387,12 @@ def check_gd_risky_patterns(path: Path, lines: List[str], report: Report) -> Non
             report.warn(path, idx, "Risky ':=' with .get() — use explicit static type instead")
         elif RISKY_WALRUS_INDEX_RE.search(clean):
             report.warn(path, idx, "Risky ':=' with bracket lookup [...] — use explicit static type instead")
+        elif RISKY_WALRUS_JSON_RE.search(clean):
+            report.warn(path, idx, "Risky ':=' with JSON.parse_string() — use explicit static type instead")
+        elif RISKY_WALRUS_LOAD_RE.search(clean):
+            report.warn(path, idx, "Risky ':=' with load() — use explicit static type instead")
+        elif RISKY_WALRUS_INST_RE.search(clean):
+            report.warn(path, idx, "Risky ':=' with .instantiate() — use explicit static type instead")
         if "Input.vibrate_handheld" in clean or "DisplayServer.get_display_safe_area" in clean:
             enclosing = "\n".join(lines[current_func_start:idx - 1])
             if 'OS.has_feature("mobile")' not in enclosing and "OS.has_feature('mobile')" not in enclosing:
@@ -364,6 +406,44 @@ def check_gd_risky_patterns(path: Path, lines: List[str], report: Report) -> Non
                     idx,
                     f"{api_name}() should be guarded by OS.has_feature(\"mobile\") in the enclosing function",
                 )
+
+
+def check_private_calls(path: Path, text: str, report: Report) -> None:
+    cleaned_lines = strip_gd_comments_and_strings(text).splitlines()
+    declared_funcs: Set[str] = set()
+    for clean in cleaned_lines:
+        m_decl = FUNC_DECL_RE.match(clean)
+        if m_decl:
+            declared_funcs.add(m_decl.group(1))
+
+    for idx, clean in enumerate(cleaned_lines, start=1):
+        if FUNC_DECL_RE.match(clean):
+            continue
+        for m_call in PRIVATE_CALL_RE.finditer(clean):
+            fn_name = m_call.group(1)
+            if fn_name in GODOT_VIRTUAL_METHODS:
+                continue
+            if fn_name not in declared_funcs:
+                report.error(path, idx, f"Bare call to undeclared private method '{fn_name}()'")
+
+
+def check_project_godot(path: Path, lines: List[str], report: Report) -> None:
+    entries: Dict[str, str] = {}
+    for line in lines:
+        s = line.strip()
+        if not s or s.startswith(";") or s.startswith("["):
+            continue
+        if "=" in s:
+            k, v = s.split("=", 1)
+            entries[k.strip()] = v.strip()
+    for req_key, req_val in REQUIRED_PROJECT_SETTINGS:
+        actual = entries.get(req_key)
+        if actual != req_val:
+            report.error(
+                path,
+                None,
+                f"project.godot invariant violated: expected {req_key}={req_val}, found {actual!r}",
+            )
 
 
 def check_onready_paths(
@@ -416,6 +496,7 @@ WORD_BUCKET_RULES: Dict[str, Tuple[int, int]] = {
     "mid_5": (5, 5),
     "long_6_7": (6, 7),
     "rare_rune": (3, 7),
+    "boss_8_9": (8, 9),
 }
 RARE_RUNE_CHARS: Set[str] = {"Q", "X", "Z", "J", "K"}
 UPPER_ASCII_RE: re.Pattern[str] = re.compile(r"^[A-Z]+$")
@@ -495,6 +576,7 @@ def main() -> int:
         check_res_paths(p, lines, report)
         check_uid_strings(p, lines, report)
         check_forbidden_tokens(p, lines, report)
+        check_project_godot(p, lines, report)
 
     for p in tres_files:
         lines = p.read_text(encoding="utf-8").splitlines()
@@ -523,6 +605,7 @@ def main() -> int:
         check_forbidden_tokens(p, lines, report)
         check_balanced_delimiters(p, text, report)
         check_gd_risky_patterns(p, lines, report)
+        check_private_calls(p, text, report)
 
     check_onready_paths(gd_files, scene_node_map, script_scene_links, report)
     word_count = check_words_json(report)
