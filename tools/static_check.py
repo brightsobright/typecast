@@ -335,8 +335,12 @@ def check_balanced_delimiters(path: Path, text: str, report: Report) -> None:
 
 def check_gd_risky_patterns(path: Path, lines: List[str], report: Report) -> None:
     cleaned_lines = strip_gd_comments_and_strings("\n".join(lines)).splitlines()
+    current_func_start = 0
     for idx, (orig, clean) in enumerate(zip(lines, cleaned_lines), start=1):
-        if orig.lstrip().startswith("#"):
+        stripped_orig = orig.lstrip()
+        if stripped_orig.startswith("func ") or stripped_orig.startswith("static func "):
+            current_func_start = idx - 1
+        if stripped_orig.startswith("#"):
             continue
         if VIRTUAL_JOYSTICK_RE.search(clean):
             report.error(path, idx, "Custom class_name 'VirtualJoystick' collides with Godot 4.8 built-in")
@@ -346,6 +350,19 @@ def check_gd_risky_patterns(path: Path, lines: List[str], report: Report) -> Non
             report.warn(path, idx, "Risky ':=' with .get() — use explicit static type instead")
         elif RISKY_WALRUS_INDEX_RE.search(clean):
             report.warn(path, idx, "Risky ':=' with bracket lookup [...] — use explicit static type instead")
+        if "Input.vibrate_handheld" in clean or "DisplayServer.get_display_safe_area" in clean:
+            enclosing = "\n".join(lines[current_func_start:idx - 1])
+            if 'OS.has_feature("mobile")' not in enclosing and "OS.has_feature('mobile')" not in enclosing:
+                api_name = (
+                    "Input.vibrate_handheld"
+                    if "Input.vibrate_handheld" in clean
+                    else "DisplayServer.get_display_safe_area"
+                )
+                report.warn(
+                    path,
+                    idx,
+                    f"{api_name}() should be guarded by OS.has_feature(\"mobile\") in the enclosing function",
+                )
 
 
 def check_onready_paths(
