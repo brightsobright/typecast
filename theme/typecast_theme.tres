@@ -1,112 +1,145 @@
-[gd_resource type="Theme" format=3]
+[gd_resource type="Theme" load_steps=10 format=3]
 
-; Typecast — Cold Stark Round 1 Woodcut Theme
-; Palette (from docs/GDD.md):
+; Typecast — Cold Stark Round 1 Woodcut Theme (1-Bit Visual Overhaul)
+; Palette (from docs/GDD.md — Round 1 ONLY, no crimson or gold):
 ;   Abyss Black:         #0A0D0C -> Color(0.0392157, 0.0509804, 0.0470588, 1)
 ;   Slate Shadow:        #191F1D -> Color(0.0980392, 0.121569, 0.113725, 1)
 ;   Iron-Ash Bevel:      #6D7B76 -> Color(0.427451, 0.482353, 0.462745, 1)
 ;   Cold Bone-Frost Ink: #DCE6E0 -> Color(0.862745, 0.901961, 0.878431, 1)
 ;
-; FONT SLOT TODO (next PR):
-;   1. Mono pixel serif/sans .ttf -> assign as Theme default_font (prompts, captions, keycaps).
-;   2. Gothic/woodcut display .ttf -> assign via Label/font overrides or a DisplayLabel theme type variation (title & Boss banners).
+; 2-Font System:
+;   1. Silkscreen-Regular.ttf (8px native pixel grid) -> default_font (size 8 micro-labels, size 16 keycaps/blocks).
+;   2. Jacquard12-Regular.ttf (12px native pixel grid) -> DisplayTitle variation (size 36 title/Boss banners).
+
+[ext_resource type="FontFile" path="res://assets/fonts/Silkscreen-Regular.ttf" id="1_font_mono"]
+[ext_resource type="FontFile" path="res://assets/fonts/Jacquard12-Regular.ttf" id="2_font_display"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
 content_margin_left = 8.0
 content_margin_top = 8.0
 content_margin_right = 8.0
 content_margin_bottom = 8.0
-bg_color = Color(0.0980392, 0.121569, 0.113725, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 2
-border_color = Color(0.427451, 0.482353, 0.462745, 1)
+bg_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.862745, 0.901961, 0.878431, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_normal"]
-content_margin_left = 8.0
-content_margin_top = 5.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
-bg_color = Color(0.0980392, 0.121569, 0.113725, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 2
-border_color = Color(0.427451, 0.482353, 0.462745, 1)
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
+bg_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
+border_color = Color(0.862745, 0.901961, 0.878431, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
-content_margin_left = 8.0
-content_margin_top = 5.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
 bg_color = Color(0.0980392, 0.121569, 0.113725, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 2
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 4
 border_color = Color(0.862745, 0.901961, 0.878431, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_pressed"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 5.0
+content_margin_left = 6.0
+content_margin_top = 5.0
+content_margin_right = 6.0
+content_margin_bottom = 3.0
 bg_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
-border_width_left = 1
-border_width_top = 2
-border_width_right = 1
-border_width_bottom = 1
+border_width_left = 2
+border_width_top = 4
+border_width_right = 2
+border_width_bottom = 2
 border_color = Color(0.862745, 0.901961, 0.878431, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_disabled"]
-content_margin_left = 8.0
-content_margin_top = 5.0
-content_margin_right = 8.0
-content_margin_bottom = 6.0
+content_margin_left = 6.0
+content_margin_top = 4.0
+content_margin_right = 6.0
+content_margin_bottom = 4.0
 bg_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.427451, 0.482353, 0.462745, 0.45)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 3
+border_color = Color(0.427451, 0.482353, 0.462745, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_focus"]
 bg_color = Color(0.0392157, 0.0509804, 0.0470588, 0)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.862745, 0.901961, 0.878431, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.862745, 0.901961, 0.878431, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 corner_detail = 1
 anti_aliasing = false
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hseparator"]
-bg_color = Color(0.427451, 0.482353, 0.462745, 1)
+bg_color = Color(0.862745, 0.901961, 0.878431, 1)
 border_width_top = 1
-border_width_bottom = 0
-border_color = Color(0.862745, 0.901961, 0.878431, 0.65)
+border_width_bottom = 1
+border_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 corner_detail = 1
 anti_aliasing = false
 
 [resource]
+default_font = ExtResource("1_font_mono")
+default_font_size = 8
 Button/colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-Button/colors/font_disabled_color = Color(0.427451, 0.482353, 0.462745, 0.65)
+Button/colors/font_disabled_color = Color(0.427451, 0.482353, 0.462745, 1)
 Button/colors/font_focus_color = Color(0.862745, 0.901961, 0.878431, 1)
 Button/colors/font_hover_color = Color(0.862745, 0.901961, 0.878431, 1)
 Button/colors/font_hover_pressed_color = Color(0.862745, 0.901961, 0.878431, 1)
 Button/colors/font_pressed_color = Color(0.862745, 0.901961, 0.878431, 1)
-Button/colors/icon_disabled_color = Color(0.427451, 0.482353, 0.462745, 0.5)
+Button/colors/icon_disabled_color = Color(0.427451, 0.482353, 0.462745, 1)
 Button/colors/icon_normal_color = Color(0.862745, 0.901961, 0.878431, 1)
 Button/constants/outline_size = 0
 Button/styles/disabled = SubResource("StyleBoxFlat_btn_disabled")
@@ -114,11 +147,18 @@ Button/styles/focus = SubResource("StyleBoxFlat_btn_focus")
 Button/styles/hover = SubResource("StyleBoxFlat_btn_hover")
 Button/styles/normal = SubResource("StyleBoxFlat_btn_normal")
 Button/styles/pressed = SubResource("StyleBoxFlat_btn_pressed")
-HSeparator/constants/separation = 2
+DisplayTitle/base_type = &"Label"
+DisplayTitle/colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+DisplayTitle/colors/font_shadow_color = Color(0.0980392, 0.121569, 0.113725, 1)
+DisplayTitle/constants/shadow_offset_x = 2
+DisplayTitle/constants/shadow_offset_y = 2
+DisplayTitle/font_sizes/font_size = 36
+DisplayTitle/fonts/font = ExtResource("2_font_display")
+HSeparator/constants/separation = 4
 HSeparator/styles/separator = SubResource("StyleBoxFlat_hseparator")
 Label/colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
 Label/colors/font_outline_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
-Label/colors/font_shadow_color = Color(0.0392157, 0.0509804, 0.0470588, 0.85)
+Label/colors/font_shadow_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
 Label/constants/line_spacing = 2
 Label/constants/outline_size = 0
 Label/constants/shadow_offset_x = 1
