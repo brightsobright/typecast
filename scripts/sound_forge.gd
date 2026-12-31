@@ -6,8 +6,9 @@ extends Node
 ## so zero per-tap DSP occurs during rapid typing on mobile devices.
 
 const MIX_RATE: int = 22050
-const POOL_SIZE: int = 8
+const POOL_SIZE: int = 10
 const WORD_SCALE_RATIOS: Array[float] = [1.0, 1.045, 1.095, 1.15, 1.21, 1.28, 1.35]
+const CASCADE_RATIOS: Array[float] = [1.0, 1.122, 1.26, 1.498, 1.68]
 
 var _stream_click_type: AudioStreamWAV = null
 var _stream_space_thock: AudioStreamWAV = null
@@ -15,6 +16,13 @@ var _stream_seal_chord: AudioStreamWAV = null
 var _stream_backspace_tick: AudioStreamWAV = null
 var _stream_dull_tink: AudioStreamWAV = null
 var _stream_ui_confirm: AudioStreamWAV = null
+var _stream_ice_clink: AudioStreamWAV = null
+var _stream_ice_crack: AudioStreamWAV = null
+var _stream_ice_shatter: AudioStreamWAV = null
+var _stream_beat_tick: AudioStreamWAV = null
+var _stream_cascade_ping: AudioStreamWAV = null
+var _stream_typo_scrape: AudioStreamWAV = null
+var _stream_round_end: AudioStreamWAV = null
 
 var _players: Array[AudioStreamPlayer] = []
 var _next_voice_idx: int = 0
@@ -80,6 +88,44 @@ func play_ui_confirm(pitch_scale: float = 1.0) -> void:
 	_play_stream(_stream_ui_confirm, pitch_scale, 0.65)
 
 
+func play_ice_clink() -> void:
+	var organic_jitter: float = _pitch_rng.randf_range(0.97, 1.03)
+	_play_stream(_stream_ice_clink, organic_jitter, 0.78)
+
+
+func play_ice_crack(remaining_layers: int = 1) -> void:
+	var base_pitch: float = 1.0 if remaining_layers >= 2 else 1.12
+	var organic_jitter: float = _pitch_rng.randf_range(0.97, 1.03)
+	_play_stream(_stream_ice_crack, base_pitch * organic_jitter, 0.90)
+
+
+func play_ice_shatter() -> void:
+	var organic_jitter: float = _pitch_rng.randf_range(0.98, 1.02)
+	_play_stream(_stream_ice_shatter, organic_jitter, 1.0)
+
+
+func play_beat_tick(accented: bool = false) -> void:
+	if accented:
+		_play_stream(_stream_beat_tick, 1.05, 0.34)
+	else:
+		_play_stream(_stream_beat_tick, 0.96, 0.22)
+
+
+func play_cascade_ping(step_index: int = 0) -> void:
+	var clamped_idx: int = clampi(step_index, 0, CASCADE_RATIOS.size() - 1)
+	var ratio: float = CASCADE_RATIOS[clamped_idx]
+	_play_stream(_stream_cascade_ping, ratio, 0.68)
+
+
+func play_typo_scrape() -> void:
+	var organic_jitter: float = _pitch_rng.randf_range(0.96, 1.04)
+	_play_stream(_stream_typo_scrape, organic_jitter, 0.82)
+
+
+func play_round_end() -> void:
+	_play_stream(_stream_round_end, 1.0, 0.88)
+
+
 func _init_voice_pool() -> void:
 	_players.clear()
 	for i in range(POOL_SIZE):
@@ -125,6 +171,13 @@ func _bake_all_streams() -> void:
 	_stream_backspace_tick = _bake_backspace_tick(bake_rng)
 	_stream_dull_tink = _bake_dull_tink(bake_rng)
 	_stream_ui_confirm = _bake_ui_confirm(bake_rng)
+	_stream_ice_clink = _bake_ice_clink(bake_rng)
+	_stream_ice_crack = _bake_ice_crack(bake_rng)
+	_stream_ice_shatter = _bake_ice_shatter(bake_rng)
+	_stream_beat_tick = _bake_beat_tick(bake_rng)
+	_stream_cascade_ping = _bake_cascade_ping(bake_rng)
+	_stream_typo_scrape = _bake_typo_scrape(bake_rng)
+	_stream_round_end = _bake_round_end()
 
 
 func _bake_click_type(rng: RandomNumberGenerator) -> AudioStreamWAV:
@@ -324,6 +377,226 @@ func _bake_ui_confirm(rng: RandomNumberGenerator) -> AudioStreamWAV:
 		samples[i] = _soft_clip(sig * 0.95)
 
 	_apply_edge_fades(samples, 8, 120)
+	return _pack_pcm16(samples)
+
+
+func _bake_ice_clink(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~65 ms muffled dull crystalline tap when tapping a frozen key directly.
+	var duration_sec: float = 0.065
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var lp_sig: float = 0.0
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var env_tone: float = exp(-t * 72.0)
+		var env_tap: float = exp(-t * 280.0)
+		var noise: float = rng.randf_range(-1.0, 1.0)
+		var raw: float = (
+			sin(TAU * 1820.0 * t) * env_tone * 0.24
+			+ sin(TAU * 2680.0 * t) * env_tone * 0.16
+			+ sin(TAU * 3340.0 * t) * env_tone * 0.10
+			+ sin(TAU * 420.0 * t) * env_tap * 0.34
+			+ noise * env_tap * 0.30
+		)
+		# Gentle single-pole muffling so direct taps sound iced-over rather than broken.
+		lp_sig = lerpf(lp_sig, raw, 0.42)
+		samples[i] = _soft_clip(lp_sig * 1.15)
+
+	_apply_edge_fades(samples, 10, 110)
+	return _pack_pcm16(samples)
+
+
+func _bake_ice_crack(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~85 ms sharp brittle fracture snap (double crackle impulse + glassy ring).
+	var duration_sec: float = 0.085
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var prev_noise: float = 0.0
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		var hp_noise: float = raw_noise - prev_noise * 0.78
+		prev_noise = raw_noise
+
+		var snap_a: float = exp(-t * 360.0)
+		var snap_b: float = 0.0
+		if t >= 0.014:
+			var tb: float = t - 0.014
+			snap_b = exp(-tb * 280.0) * 0.85
+
+		var env_glass: float = exp(-t * 58.0)
+		var env_body: float = exp(-t * 90.0)
+		var sig: float = (
+			hp_noise * (snap_a + snap_b) * 0.70
+			+ sin(TAU * 2420.0 * t) * env_glass * 0.28
+			+ sin(TAU * 3690.0 * t) * env_glass * 0.20
+			+ sin(TAU * 680.0 * t) * env_body * 0.22
+		)
+		samples[i] = _soft_clip(sig * 1.18)
+
+	_apply_edge_fades(samples, 6, 130)
+	return _pack_pcm16(samples)
+
+
+func _bake_ice_shatter(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~240 ms crisp splinter burst + staggered crystalline/metallic ring decay.
+	var duration_sec: float = 0.240
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var shard_freqs: Array[float] = [1760.0, 2349.32, 3135.96, 4186.01]
+	var shard_delays: Array[float] = [0.0, 0.010, 0.022, 0.036]
+	var shard_weights: Array[float] = [0.24, 0.22, 0.18, 0.14]
+	var prev_noise: float = 0.0
+	var phase_sub: float = 0.0
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		var hp_noise: float = raw_noise - prev_noise * 0.75
+		prev_noise = raw_noise
+
+		var freq_sub: float = lerpf(190.0, 74.0, clampf(t / 0.075, 0.0, 1.0))
+		phase_sub += (TAU * freq_sub) / float(MIX_RATE)
+
+		var burst_env: float = exp(-t * 48.0)
+		var crackle_gate: float = 1.0 if ((i % 73) < 28 or t < 0.028) else 0.35
+		var sig: float = hp_noise * burst_env * crackle_gate * 0.62 + sin(phase_sub) * exp(-t * 34.0) * 0.34
+
+		for n in range(shard_freqs.size()):
+			var dt: float = t - shard_delays[n]
+			if dt >= 0.0:
+				var f: float = shard_freqs[n]
+				var s_env: float = clampf(dt / 0.002, 0.0, 1.0) * exp(-dt * (16.0 + float(n) * 3.5))
+				sig += sin(TAU * f * dt) * s_env * shard_weights[n]
+
+		samples[i] = _soft_clip(sig * 1.15)
+
+	_apply_edge_fades(samples, 6, 360)
+	return _pack_pcm16(samples)
+
+
+func _bake_beat_tick(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~75 ms subtle low wooden/bodhran frame-drum pulse for 100 BPM soft-sync.
+	var duration_sec: float = 0.075
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var phase_skin: float = 0.0
+	var lp_noise: float = 0.0
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var freq_skin: float = lerpf(115.0, 68.0, clampf(t / 0.050, 0.0, 1.0))
+		phase_skin += (TAU * freq_skin) / float(MIX_RATE)
+
+		var attack: float = clampf(t / 0.003, 0.0, 1.0)
+		var env_skin: float = attack * exp(-t * 48.0)
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		lp_noise = lerpf(lp_noise, raw_noise, 0.16)
+		var env_brush: float = attack * exp(-t * 140.0)
+
+		var sig: float = sin(phase_skin) * env_skin * 0.72 + lp_noise * env_brush * 0.36
+		samples[i] = _soft_clip(sig * 1.0)
+
+	_apply_edge_fades(samples, 10, 140)
+	return _pack_pcm16(samples)
+
+
+func _bake_cascade_ping(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~135 ms crisp plucked harp/anvil ping pitched up across score cascade ticks.
+	var duration_sec: float = 0.135
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var attack: float = clampf(t / 0.002, 0.0, 1.0)
+		var env1: float = attack * exp(-t * 22.0)
+		var env2: float = attack * exp(-t * 36.0)
+		var env3: float = attack * exp(-t * 52.0)
+		var env_clk: float = exp(-t * 480.0)
+		var click: float = rng.randf_range(-1.0, 1.0) if t < 0.003 else 0.0
+
+		var base_f: float = 587.33
+		var sig: float = (
+			sin(TAU * base_f * t) * env1 * 0.56
+			+ sin(TAU * base_f * 2.0 * t) * env2 * 0.24
+			+ sin(TAU * base_f * 3.0 * t) * env3 * 0.12
+			+ click * env_clk * 0.26
+		)
+		samples[i] = _soft_clip(sig * 1.05)
+
+	_apply_edge_fades(samples, 8, 220)
+	return _pack_pcm16(samples)
+
+
+func _bake_typo_scrape(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~75 ms short flat dull wood/stone thud & gritty scrape for missed letters.
+	var duration_sec: float = 0.075
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var prev_noise: float = 0.0
+	var lp_noise: float = 0.0
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var env_thud: float = exp(-t * 62.0)
+		var env_scrape: float = sin(clampf(t / 0.055, 0.0, 1.0) * PI) * exp(-t * 24.0)
+
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		var bp_noise: float = raw_noise - prev_noise * 0.45
+		prev_noise = raw_noise
+		lp_noise = lerpf(lp_noise, bp_noise, 0.35)
+
+		var sig: float = (
+			sin(TAU * 165.0 * t) * env_thud * 0.44
+			+ sin(TAU * 233.0 * t) * env_thud * 0.26
+			+ lp_noise * env_scrape * 0.52
+		)
+		samples[i] = _soft_clip(sig * 1.08)
+
+	_apply_edge_fades(samples, 10, 140)
+	return _pack_pcm16(samples)
+
+
+func _bake_round_end() -> AudioStreamWAV:
+	# ~580 ms solemn medieval abbey chord / bell toll at 00:00.
+	var duration_sec: float = 0.580
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var freqs: Array[float] = [146.83, 220.0, 293.66, 349.23]
+	var delays: Array[float] = [0.0, 0.015, 0.030, 0.055]
+	var weights: Array[float] = [0.42, 0.28, 0.22, 0.18]
+	var decays: Array[float] = [4.2, 4.8, 5.6, 6.2]
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var sig: float = 0.0
+		for n in range(freqs.size()):
+			var dt: float = t - delays[n]
+			if dt < 0.0:
+				continue
+			var f: float = freqs[n]
+			var attack: float = clampf(dt / 0.008, 0.0, 1.0)
+			var env: float = attack * exp(-dt * decays[n])
+			var env_h2: float = attack * exp(-dt * (decays[n] * 1.6))
+			sig += (sin(TAU * f * dt) * env + sin(TAU * f * 2.0 * dt) * env_h2 * 0.22) * weights[n]
+
+		samples[i] = _soft_clip(sig * 1.0)
+
+	_apply_edge_fades(samples, 16, 1200)
 	return _pack_pcm16(samples)
 
 

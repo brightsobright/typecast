@@ -1,7 +1,7 @@
 # STATE.md — Typecast
 
 **Last Updated:** 2026-12-31
-**Active Milestone:** Milestone 1 ("Showstopper Slice") — PR #2 tactile keyboard deck & live diegetic main menu complete (pending Oppo A60 tactile/audio test)
+**Active Milestone:** Milestone 1 ("Showstopper Slice") — PR #3 playable 90s Trial Arena complete (pending Oppo A60 Day-1 Toy gate playtest)
 
 ## Completed
 - GitHub repo created (with README), `.gitignore`, `docs/GDD.md`, `AGENTS.md`, and `STATE.md` committed to `main`.
@@ -16,18 +16,22 @@
 - **Milestone 1 — PR #1.5 (merged — 1-Bit Woodcut Visual Overhaul):**
   - Wired real pixel fonts into `theme/typecast_theme.tres` (`Silkscreen-Regular.ttf` default size `8`, `Jacquard12-Regular.ttf` `DisplayTitle` variation size `36`) and heavy 0px-radius carved woodcut slabs strictly in the Round 1 cold-stark palette.
   - Added deterministic procedural 1-bit texture generator `scripts/woodcut_art.gd` (`Image` + `ImageTexture`, `Nearest`), upgraded `scripts/woodcut_panel.gd`, and added `scripts/carved_block.gd`.
-- **Milestone 1 — PR #2 (pending Oppo A60 tactile/audio test):**
-  - **Visual polish fixes:** Increased `KeyboardDeck` inner horizontal margin to `14` px (`TrayRow1` keys `28x39`, total `307` px inside `312` px inner / `340` px tray width; `11.5` px clear of inner woodcut rule), bumped `SPACE` bar to `216x44` with `Silkscreen` size `16` and `bottom_lip_height = 5`, bumped composing-stick lead-type blocks to `36x40` with `Silkscreen` size `16`, and bumped `PLAY`..`QUIT` badges to `min 60x30` with balanced `StyleBoxEmpty_badge` padding.
-  - **Settings persistence (`scripts/settings_store.gd`):** `ConfigFile` load/save at `user://settings.cfg` (`sfx_volume`, `haptics_enabled`, `screen_shake_enabled`, `beat_offset_ms`) with strict validation and graceful fallback on missing/corrupt files.
-  - **Pre-baked procedural audio pool (`scripts/sound_forge.gd`):** Synthesizes 6 signed 16-bit mono PCM `AudioStreamWAV` streams (`22050` Hz) once in `_ready()` (`click_type`, `space_thock`, `seal_chord`, `backspace_tick`, `dull_tink`, `ui_confirm`) played through an 8-voice `AudioStreamPlayer` pool with ascending word pitch steps and ±4% organic jitter.
-  - **Tactile controls & upgraded keycaps (`scripts/carved_block.gd`, `scripts/woodcut_slider.gd`):** Added `press_drop_px`, `rim_flash`, `pulse_glow`, and deferred child rest-Y tracking to `CarvedBlock`; added custom 1-bit cold-stark `WoodcutSlider` supporting multi-touch, drag, and desktop mouse clicks.
-  - **Reusable unified keyboard deck (`scenes/keyboard_deck.tscn`, `scripts/keyboard_deck.gd`):** Single input surface (`MOUSE_FILTER_STOP`, all children `MOUSE_FILTER_IGNORE`) routing Android `InputEventScreenTouch` press-down (`event.index` multi-touch), desktop `InputEventMouseButton` (ignoring `device < 0` emulated duplicates), and physical/Bluetooth `InputEventKey` through `press_key_slot(slot_id)`. Includes `3` px press drop, collapsed pedestal lip, `#DCE6E0` rim flash, adjacent-row neighbor dip, springy recoil, 6-node `CPUParticles2D` spark pool, and `22` ms throttled mobile-guarded haptics (`OS.has_feature("mobile")`).
-  - **Live diegetic main menu (`scenes/main.tscn`, `scripts/main.gd`):** Empty composing stick with blinking cursor and initial `PLAY`/`P` pulse, dynamic block-slam typing (`1.35 -> 1.0`, horizontal desk jitter), `2`-frame micro-hitstop (`0.03` s) on `SPACE`, live `PLAY` stub (`TRIAL ARENA — PR #3 NEXT`), `LOAD` no-save flash, `DIAL` settings panel, `TOME` grimoire & font credits (`Jacquard 12` & `Silkscreen` — SIL OFL 1.1), `QUIT`, direct badge tap fallback, `BACK`+`SPACE`/`<-`/`ESC` overlay return, and `_notification` interrupt handling.
-  - **Static verification (`tools/static_check.py`):** Added function-local `OS.has_feature("mobile")` guard warning check for `Input.vibrate_handheld` and `DisplayServer.get_display_safe_area`; clean pass (`0` errors, `0` warnings).
+- **Milestone 1 — PR #2 (merged — Tactile Keyboard Deck & Live Menu):**
+  - Polished `KeyboardDeck` spacing (`TrayRow1` keys `28x39`, `SPACE` `216x44`, composing-stick blocks `36x40`, menu badges `min 60x30`).
+  - Added `scripts/settings_store.gd` (`user://settings.cfg`), `scripts/sound_forge.gd` (pre-baked 16-bit mono PCM WAV pool), `scripts/woodcut_slider.gd`, `scenes/keyboard_deck.tscn`, `scripts/keyboard_deck.gd`, and live diegetic main menu (`PLAY`, `LOAD`, `DIAL`, `TOME`, `QUIT`).
+- **Milestone 1 — PR #3 (pending Oppo A60 Day-1 Toy gate playtest):**
+  - **Curated offline word pool (`data/words.json`):** `144` unique ASCII-only uppercase medieval fantasy / letterpress words across `short_3_4` (`40`), `mid_5` (`40`), `long_6_7` (`36`), and `rare_rune` (`28`), with fallback arrays in GDScript.
+  - **Procedural 1-bit Rime Imp bust (`scripts/woodcut_art.gd`):** Deterministic `48x40` nearest-neighbor gargoyle portrait (`create_rime_imp_bust`, normal & inverted hit-flash variants) strictly in Round 1 colors.
+  - **New pre-baked audio (`scripts/sound_forge.gd`):** Expanded voice pool to `10` and added `ice_clink`, `ice_crack`, `ice_shatter`, `beat_tick`, `cascade_ping`, `typo_scrape`, and `round_end` (`AudioStreamWAV`, 16-bit signed mono PCM).
+  - **Deterministic scoring engine (`scripts/score_engine.gd`):** `word_score = (letter_ink + flat_ink) * (combo + cadence) * mult` with integer math, `HIGH RUNE x2`, shatter/on-beat bonuses, `format_compact`, and `format_commas`.
+  - **Frostbite keycap visuals & hooks (`scripts/carved_block.gd`, `scripts/keyboard_deck.gd`):** Inverted icy `#DCE6E0` rim, diagonal pixel fractures, `1`–`3` top-right crack-pip notches, hollow frame mode, horizontal rattle jitter, vertical leap pop, `CPUParticles2D` ice shard bursts, `pulse_space_hint`, `play_key_leap`, and `get_last_input_type()`.
+  - **Playable 90-second Trial Arena (`scripts/beat_pulse_bar.gd`, `scenes/trial_arena.tscn`, `scripts/trial_arena.gd`):** Top status plaque (`01:30` sandglass, Rime Imp bob/recoil/flash, score/streak/WPM/ACC, `<-` exit, `100 BPM` `BeatPulseBar`), `7`-slot composing stick trough (`40x44` blocks, `4` px gap, `334` px total inside `340` px column), non-blocking Balatro-style score cascade, Frostbite spawn curve (Word 3 guaranteed 2-layer ice), pause interrupt safety (`PAUSED` card with `RESUME`/`GO`/`<- TITLE`), and 90s finish summary with `user://local_best.cfg` PB persistence and `0.45` s grace before `PLAY`/`BACK`/`RETRY`/`TITLE`.
+  - **Main menu handoff (`scenes/main.tscn`, `scripts/main.gd`):** Replaced `ArenaStubPanel` with `TrialArena`, gated `KeyboardDeck.key_pressed` exclusively between menu and arena, wired `NOTIFICATION_APPLICATION_PAUSED` / `FOCUS_OUT` / `WM_GO_BACK_REQUEST` / `KEY_ESCAPE`.
+  - **Static verification (`tools/static_check.py`):** Added `data/words.json` schema, bucket length, uppercase ASCII, rare-rune, and global uniqueness validation.
 
-## Next Step (Milestone 1 — PR #3)
-- Build **Milestone 1 — PR #3**: playable 90s Trial Arena (`data/words.json`, composing stick target word, `SPACE` beat window, wax seal score payout, and `Frostbite` ice shatter).
+## Next Step (Milestone 2)
+- Build **Milestone 2 ("Full Offline v1.0 Loop")**: `3× 90s + 2:00 Boss` loop, HP/attack fuse, Overkill Time, Forge upgrade break screen, 3 spells (`THAW`/`MEND`/`GILD`) with Smart Branching, seeded `Babel` 26-key scramble, `Forbidden Thorn`, 8 upgrades, palette evolution (Crimson Wax / Relic Gold), `LOAD` save/resume (`user://save_run.json`), and local Top 10 + telemetry.
 
 ## Known Issues / Notes
-- PR #2 awaits runtime visual, multi-touch rollover, audio synthesis, and haptic testing in Godot `4.8.stable` on Oppo A60 (and PC keyboard/mouse check).
-- Confirm Row 1 (`Q`..`P`), `SPACE` bar, composing-stick blocks (up to 6 letters), and `DIAL`/`TOME`/`ArenaStub` panels render crisply with no horizontal/vertical clipping on portrait ~20:9 displays.
+- PR #3 awaits Oppo A60 Day-1 Toy gate playtest (touch rollover, `Frostbite` shatter readability, 100 BPM `SPACE` beat feel, audio mix, and `7`-letter composing-stick fit) plus PC keyboard/mouse check.
+- Confirm Round 1 cold-stark visual alignment across `StatusPlaque`, `BeatPulseBar`, `ComposingTrough`, `PauseCard`, and `SummaryCard` on portrait ~20:9 displays.

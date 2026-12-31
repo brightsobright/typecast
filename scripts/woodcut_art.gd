@@ -197,6 +197,214 @@ static func create_masonry_divider(width: int = 332, height: int = 8) -> ImageTe
 	return ImageTexture.create_from_image(img)
 
 
+static func create_rime_imp_bust(width: int = 48, height: int = 40, inverted: bool = false) -> ImageTexture:
+	var w: int = maxi(32, width)
+	var h: int = maxi(28, height)
+	var img: Image = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+
+	var c_abyss: Color = COLOR_BONE if inverted else COLOR_ABYSS
+	var c_slate: Color = COLOR_BEVEL if inverted else COLOR_SLATE
+	var c_bevel: Color = COLOR_SLATE if inverted else COLOR_BEVEL
+	var c_bone: Color = COLOR_ABYSS if inverted else COLOR_BONE
+
+	img.fill(c_abyss)
+
+	# Subtle engraved diagonal hatching in the outer bookplate field.
+	for y in range(2, h - 2):
+		for x in range(2, w - 2):
+			if ((x + y) % 7 == 0) and (x < 11 or x > w - 12 or y < 8):
+				if ((x * 3 + y * 5) % 4) != 0:
+					_set_px(img, x, y, c_slate)
+
+	var sx: int = int((w - 48) / 2)
+	var sy: int = int((h - 40) / 2)
+
+	# 1. Symmetrical curved ribbed gargoyle horns arching upward & outward.
+	var horn_spine: Array[Vector2i] = [
+		Vector2i(16, 12),
+		Vector2i(14, 10),
+		Vector2i(12, 8),
+		Vector2i(10, 6),
+		Vector2i(8, 4),
+		Vector2i(9, 3),
+	]
+	for idx in range(horn_spine.size()):
+		var pt: Vector2i = horn_spine[idx]
+		var thick: int = 3 if idx < 2 else (2 if idx < 4 else 1)
+		var rib_col: Color = c_bevel if (idx % 2 == 1) else c_bone
+		for side in range(2):
+			var base_x: int = pt.x if side == 0 else (47 - pt.x)
+			for dy in range(thick):
+				for dx in range(thick):
+					var px: int = sx + base_x + (dx if side == 0 else -dx)
+					var py: int = sy + pt.y + dy
+					var col: Color = c_bone if dy == 0 else (rib_col if dy == 1 else c_slate)
+					_set_px(img, px, py, col)
+			# Crisp horn silhouette tip and inner edge notch.
+			var tip_x: int = sx + base_x
+			_set_px(img, tip_x, sy + pt.y - 1, c_bone if idx >= 4 else c_bevel)
+
+	# Sharp bone horn tips framing top-left and top-right brow peaks.
+	_fill_rect(img, sx + 7, sy + 3, 2, 2, c_bone)
+	_fill_rect(img, sx + 39, sy + 3, 2, 2, c_bone)
+	_set_px(img, sx + 6, sy + 4, c_bevel)
+	_set_px(img, sx + 41, sy + 4, c_bevel)
+
+	# 2. Pointed bat-like stone ears jutting outward from temple.
+	for ear_row in range(8):
+		var span: int = maxi(1, 7 - int(ear_row * 0.75))
+		var ey: int = sy + 13 + ear_row
+		for dx in range(span):
+			var lx: int = sx + 13 - dx
+			var rx: int = sx + 34 + dx
+			var col_l: Color = c_bone if (ear_row == 0 or dx == span - 1) else (c_bevel if ear_row < 4 else c_slate)
+			var col_r: Color = c_bevel if (ear_row == 0 or dx == span - 1) else c_slate
+			_set_px(img, lx, ey, col_l)
+			_set_px(img, rx, ey, col_r)
+		# Dark inner ear recess.
+		if ear_row >= 2 and ear_row <= 5:
+			_fill_rect(img, sx + 9, ey, 3, 1, c_abyss)
+			_fill_rect(img, sx + 36, ey, 3, 1, c_abyss)
+
+	# 3. Angular carved stone cranium (x=13..34, y=10..28).
+	for y in range(10, 29):
+		var half_w: int = 8
+		if y == 10:
+			half_w = 6
+		elif y == 11 or y == 12:
+			half_w = 8
+		elif y <= 15:
+			half_w = 9
+		elif y <= 21:
+			half_w = 10
+		elif y <= 23:
+			half_w = 9
+		elif y <= 25:
+			half_w = 7
+		elif y == 26:
+			half_w = 6
+		elif y == 27:
+			half_w = 5
+		else:
+			half_w = 4
+		for dx in range(-half_w, half_w + 1):
+			var cx: int = 23 + dx + (1 if dx > 0 else 0)
+			if dx == 0:
+				cx = 23
+			var px: int = sx + cx
+			var py: int = sy + y
+			var col: Color = c_bone
+			if dx == -half_w or dx == half_w or y == 10 or y == 28:
+				col = c_bone if (dx <= 0 and y < 27) else c_bevel
+			elif dx >= 3:
+				# Right-side woodcut vertical hatching matching castle masonry style.
+				col = c_bevel if ((cx + y) % 2 == 0) else c_slate
+			elif y >= 25 and dx >= 1:
+				col = c_bevel
+			elif (cx % 3 == 0 and y % 5 == 0):
+				col = c_bevel
+			_set_px(img, px, py, col)
+		# Fill seam at x=24 consistently.
+		var mid_col: Color = c_bone if (y > 10 and y < 28) else c_bevel
+		if y == 10 or y == 28:
+			mid_col = c_bone if y == 10 else c_bevel
+		_set_px(img, sx + 24, sy + y, mid_col)
+
+	# Heavy furrowed V-shaped gargoyle brow ridge.
+	_fill_rect(img, sx + 15, sy + 13, 18, 1, c_bone)
+	_fill_rect(img, sx + 15, sy + 14, 7, 1, c_bone)
+	_fill_rect(img, sx + 26, sy + 14, 7, 1, c_bevel)
+	_fill_rect(img, sx + 16, sy + 15, 6, 1, c_abyss)
+	_fill_rect(img, sx + 26, sy + 15, 6, 1, c_abyss)
+	_fill_rect(img, sx + 21, sy + 15, 2, 1, c_bone)
+	_fill_rect(img, sx + 25, sy + 15, 2, 1, c_bevel)
+	_fill_rect(img, sx + 22, sy + 16, 4, 1, c_abyss)
+
+	# Deep hollow eye sockets + stark 2x2 bone pupil slits.
+	_fill_rect(img, sx + 15, sy + 16, 6, 5, c_abyss)
+	_fill_rect(img, sx + 27, sy + 16, 6, 5, c_abyss)
+	_fill_rect(img, sx + 17, sy + 17, 2, 2, c_bone)
+	_fill_rect(img, sx + 29, sy + 17, 2, 2, c_bone)
+	_set_px(img, sx + 16, sy + 18, c_bevel)
+	_set_px(img, sx + 31, sy + 18, c_bevel)
+
+	# Chiseled bone nasal bridge & nostril notches.
+	_fill_rect(img, sx + 23, sy + 16, 2, 5, c_bone)
+	_set_px(img, sx + 22, sy + 21, c_abyss)
+	_set_px(img, sx + 25, sy + 21, c_abyss)
+	_fill_rect(img, sx + 21, sy + 22, 6, 1, c_bevel)
+
+	# Wide snarling mouth slit with crisp 1-bit fangs.
+	_fill_rect(img, sx + 17, sy + 23, 14, 3, c_abyss)
+	_fill_rect(img, sx + 18, sy + 23, 1, 2, c_bone)
+	_fill_rect(img, sx + 21, sy + 23, 1, 1, c_bone)
+	_fill_rect(img, sx + 23, sy + 23, 2, 1, c_bone)
+	_fill_rect(img, sx + 26, sy + 23, 1, 1, c_bone)
+	_fill_rect(img, sx + 29, sy + 23, 1, 2, c_bone)
+	_set_px(img, sx + 20, sy + 25, c_bone)
+	_set_px(img, sx + 27, sy + 25, c_bone)
+	# Sharp chin bevel line.
+	_fill_rect(img, sx + 20, sy + 27, 8, 1, c_bevel)
+	_fill_rect(img, sx + 22, sy + 26, 4, 1, c_bone)
+
+	# 4. Stepped notched stone collar & hunched gargoyle shoulders (y=29..38).
+	_fill_rect(img, sx + 6, sy + 30, 36, 8, c_abyss)
+	for row_y in range(29, 38):
+		var inset_x: int = maxi(5, 13 - (row_y - 29) * 2)
+		var x_start: int = sx + inset_x
+		var x_end: int = sx + (47 - inset_x)
+		for px in range(x_start, x_end + 1):
+			var lx: int = px - sx
+			if row_y == 29 or row_y == 30:
+				# Alternating bone crenellated collar teeth.
+				if ((lx + 1) % 4 == 0) or ((lx + 1) % 4 == 1):
+					_set_px(img, px, sy + row_y, c_bone if lx <= 28 else c_bevel)
+				else:
+					_set_px(img, px, sy + row_y, c_abyss)
+			elif row_y == 31:
+				_set_px(img, px, sy + row_y, c_bevel if (lx % 5 != 0) else c_abyss)
+			else:
+				if px == x_start or px == x_end:
+					_set_px(img, px, sy + row_y, c_bone if px == x_start else c_bevel)
+				elif lx >= 26:
+					var sh_col: Color = c_bevel if ((lx + row_y) % 3 == 0) else c_slate
+					_set_px(img, px, sy + row_y, sh_col)
+				elif (row_y == 33 and lx % 6 == 0):
+					_set_px(img, px, sy + row_y, c_abyss)
+				elif (row_y == 34 or row_y == 35) and lx < 22:
+					_set_px(img, px, sy + row_y, c_bone if ((lx + row_y) % 3 != 0) else c_bevel)
+				else:
+					_set_px(img, px, sy + row_y, c_bevel if (row_y % 2 == 0) else c_slate)
+
+	# Centered diamond clasp emblem on collar.
+	_fill_rect(img, sx + 22, sy + 30, 4, 5, c_abyss)
+	_fill_rect(img, sx + 23, sy + 30, 2, 1, c_bone)
+	_fill_rect(img, sx + 22, sy + 31, 4, 2, c_bone)
+	_fill_rect(img, sx + 23, sy + 33, 2, 1, c_bone)
+	_set_px(img, sx + 23, sy + 32, c_abyss)
+
+	# Tiny 1-bit icicle drips hanging off cheekbones & collar notches.
+	_fill_rect(img, sx + 14, sy + 21, 1, 3, c_bone)
+	_set_px(img, sx + 14, sy + 24, c_bevel)
+	_fill_rect(img, sx + 33, sy + 21, 1, 2, c_bone)
+	_set_px(img, sx + 33, sy + 23, c_bevel)
+	_fill_rect(img, sx + 10, sy + 32, 1, 3, c_bone)
+	_fill_rect(img, sx + 37, sy + 32, 1, 3, c_bevel)
+
+	# 5. Crisp 1px inner bevel rule & outer abyss border matching bookplate style.
+	_fill_rect(img, 1, 1, w - 2, 1, c_bevel)
+	_fill_rect(img, 1, h - 2, w - 2, 1, c_bevel)
+	_fill_rect(img, 1, 1, 1, h - 2, c_bevel)
+	_fill_rect(img, w - 2, 1, 1, h - 2, c_bevel)
+
+	_fill_rect(img, 0, 0, w, 1, c_abyss)
+	_fill_rect(img, 0, h - 1, w, 1, c_abyss)
+	_fill_rect(img, 0, 0, 1, h, c_abyss)
+	_fill_rect(img, w - 1, 0, 1, h, c_abyss)
+
+	return ImageTexture.create_from_image(img)
+
+
 static func _set_px(img: Image, x: int, y: int, col: Color) -> void:
 	if x >= 0 and x < img.get_width() and y >= 0 and y < img.get_height():
 		img.set_pixel(x, y, col)

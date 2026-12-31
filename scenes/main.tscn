@@ -1,4 +1,4 @@
-[gd_scene load_steps=11 format=3]
+[gd_scene load_steps=12 format=3]
 
 [ext_resource type="Theme" path="res://theme/typecast_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" path="res://scenes/keyboard_deck.tscn" id="6_keyboard_deck"]
 [ext_resource type="Script" path="res://scripts/sound_forge.gd" id="7_sound_forge"]
 [ext_resource type="Script" path="res://scripts/woodcut_slider.gd" id="8_woodcut_slider"]
+[ext_resource type="PackedScene" path="res://scenes/trial_arena.tscn" id="9_trial_arena"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
@@ -303,105 +304,9 @@ text = "QUIT"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="ArenaStubPanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
+[node name="TrialArena" parent="SafeAreaMargin/TomeColumn" instance=ExtResource("9_trial_arena")]
 visible = false
-custom_minimum_size = Vector2(0, 224)
 layout_mode = 2
-mouse_filter = 0
-theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
-script = ExtResource("3_woodcut")
-show_rivets = true
-show_hatching = true
-show_corner_brackets = true
-recessed = true
-
-[node name="ArenaMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 12
-
-[node name="ArenaVBox" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="HeaderRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="ArenaBackBtn" type="Button" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/HeaderRow"]
-custom_minimum_size = Vector2(38, 24)
-layout_mode = 2
-focus_mode = 0
-theme_override_font_sizes/font_size = 8
-text = "<-"
-
-[node name="HeaderTitle" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/HeaderRow"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_font_sizes/font_size = 8
-text = "TRIAL ARENA"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="HeaderSpacer" type="Control" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/HeaderRow"]
-custom_minimum_size = Vector2(38, 24)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Divider" type="HSeparator" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Body" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox"]
-layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
-theme_override_constants/separation = 10
-alignment = 1
-
-[node name="ArenaTitle" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
-layout_mode = 2
-mouse_filter = 2
-theme_type_variation = &"DisplayTitle"
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_colors/font_shadow_color = Color(0.0980392, 0.121569, 0.113725, 1)
-theme_override_constants/shadow_offset_x = 2
-theme_override_constants/shadow_offset_y = 2
-theme_override_fonts/font = ExtResource("5_font_display")
-theme_override_font_sizes/font_size = 24
-text = "TRIAL ARENA"
-horizontal_alignment = 1
-
-[node name="ArenaSubtitle" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_font_sizes/font_size = 8
-text = "TRIAL ARENA — PR #3 NEXT"
-horizontal_alignment = 1
-
-[node name="ArenaDesc" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
-theme_override_font_sizes/font_size = 8
-text = "90S COMBAT, BEAT WINDOW & FROSTBITE"
-horizontal_alignment = 1
-
-[node name="ArenaHint" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
-theme_override_font_sizes/font_size = 8
-text = "TYPE BACK + SPACE OR TAP <- TO RETURN"
-horizontal_alignment = 1
 
 [node name="DialPanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
 visible = false

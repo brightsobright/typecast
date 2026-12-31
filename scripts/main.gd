@@ -1,8 +1,8 @@
 extends Control
 
-## Typecast — Milestone 1 PR #2 Live Diegetic Main Menu.
+## Typecast — Milestone 1 PR #3 Main Menu & Trial Arena host.
 ## Wires the reusable tactile KeyboardDeck, pre-baked SoundForge WAV pool,
-## persistent SettingsStore, dynamic composing stick, and woodcut overlays.
+## persistent SettingsStore, live diegetic menu, and playable 90s TrialArena.
 
 const COLOR_SLATE: Color = Color(0.0980392, 0.121569, 0.113725, 1.0)       # #191F1D
 const COLOR_BEVEL: Color = Color(0.427451, 0.482353, 0.462745, 1.0)        # #6D7B76
@@ -34,7 +34,7 @@ const MENU_SPELLS: Array[String] = ["PLAY", "LOAD", "DIAL", "TOME", "QUIT"]
 
 enum OverlayState {
 	NONE,
-	ARENA_STUB,
+	TRIAL_ARENA,
 	DIAL,
 	TOME,
 }
@@ -49,6 +49,7 @@ enum OverlayState {
 @onready var castle_art: TextureRect = $SafeAreaMargin/TomeColumn/TopZone/HeaderCluster/CastleFrame/CastleArtMargin/CastleArt
 @onready var title_plaque: PanelContainer = $SafeAreaMargin/TomeColumn/TopZone/HeaderCluster/TitlePlaque
 @onready var divider_top: TextureRect = $SafeAreaMargin/TomeColumn/MasonryDividerTop
+@onready var composing_stick_zone: PanelContainer = $SafeAreaMargin/TomeColumn/ComposingStickZone
 @onready var divider_bottom: TextureRect = $SafeAreaMargin/TomeColumn/MasonryDividerBottom
 @onready var type_block_row: HBoxContainer = $SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow
 @onready var stick_cursor: ColorRect = $SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow/StickCursor
@@ -61,8 +62,7 @@ enum OverlayState {
 @onready var badge_tome: CarvedBlock = $SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow/BadgeTome
 @onready var badge_quit: CarvedBlock = $SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow/BadgeQuit
 
-@onready var arena_stub_panel: PanelContainer = $SafeAreaMargin/TomeColumn/ArenaStubPanel
-@onready var arena_back_btn: Button = $SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/HeaderRow/ArenaBackBtn
+@onready var trial_arena: TrialArena = $SafeAreaMargin/TomeColumn/TrialArena
 
 @onready var dial_panel: PanelContainer = $SafeAreaMargin/TomeColumn/DialPanel
 @onready var dial_back_btn: Button = $SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/HeaderRow/DialBackBtn
@@ -117,6 +117,8 @@ func _ready() -> void:
 	_apply_settings_to_systems()
 	_sync_dial_controls()
 
+	trial_arena.setup(keyboard_deck, sound_forge, settings_store)
+
 	_apply_woodcut_art()
 	_update_layout_framing()
 	_setup_ambient_motion()
@@ -136,13 +138,19 @@ func _process(delta: float) -> void:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
-		# Interrupt safety stub: future sandglass timer and beat clock will auto-pause here.
+		if _overlay_state == OverlayState.TRIAL_ARENA and is_instance_valid(trial_arena):
+			trial_arena.pause_run()
 		if is_instance_valid(keyboard_deck):
 			keyboard_deck.release_all_keys()
 		if _overlay_state == OverlayState.DIAL:
 			settings_store.save_settings()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
-		if _overlay_state != OverlayState.NONE and not _is_stamping:
+		if _overlay_state == OverlayState.TRIAL_ARENA:
+			if trial_arena.is_active():
+				trial_arena.pause_run()
+			elif trial_arena.is_paused() or trial_arena.is_summary_ready():
+				_exit_trial_arena()
+		elif _overlay_state != OverlayState.NONE and not _is_stamping:
 			_close_overlay_with_feedback()
 
 
@@ -151,7 +159,15 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	var ke: InputEventKey = event as InputEventKey
 	if ke.pressed and not ke.echo and ke.keycode == KEY_ESCAPE:
-		if _overlay_state != OverlayState.NONE and not _is_stamping:
+		if _overlay_state == OverlayState.TRIAL_ARENA:
+			if trial_arena.is_active():
+				trial_arena.pause_run()
+			elif trial_arena.is_paused():
+				trial_arena.resume_run()
+			elif trial_arena.is_summary_ready():
+				_exit_trial_arena()
+			get_viewport().set_input_as_handled()
+		elif _overlay_state != OverlayState.NONE and not _is_stamping:
 			_close_overlay_with_feedback()
 			get_viewport().set_input_as_handled()
 
@@ -165,7 +181,9 @@ func _connect_signals() -> void:
 	badge_tome.gui_input.connect(_on_badge_gui_input.bind("TOME"))
 	badge_quit.gui_input.connect(_on_badge_gui_input.bind("QUIT"))
 
-	arena_back_btn.pressed.connect(_on_back_button_pressed)
+	trial_arena.exit_to_title_requested.connect(_exit_trial_arena)
+	trial_arena.shake_requested.connect(_trigger_desk_shake)
+
 	dial_back_btn.pressed.connect(_on_back_button_pressed)
 	tome_back_btn.pressed.connect(_on_back_button_pressed)
 
@@ -470,7 +488,8 @@ func _execute_menu_spell(spell: String, from_stick: bool) -> void:
 
 	_clear_composing_stick()
 	if spell == "PLAY":
-		_set_overlay_state(OverlayState.ARENA_STUB)
+		_enter_trial_arena()
+		return
 	elif spell == "DIAL":
 		_sync_dial_controls()
 		_set_overlay_state(OverlayState.DIAL)
@@ -478,6 +497,31 @@ func _execute_menu_spell(spell: String, from_stick: bool) -> void:
 		_set_overlay_state(OverlayState.TOME)
 
 	_is_stamping = false
+	_update_visual_cues()
+
+
+func _enter_trial_arena() -> void:
+	if keyboard_deck.key_pressed.is_connected(_on_deck_key_pressed):
+		keyboard_deck.key_pressed.disconnect(_on_deck_key_pressed)
+	if not keyboard_deck.key_pressed.is_connected(trial_arena.handle_key_pressed):
+		keyboard_deck.key_pressed.connect(trial_arena.handle_key_pressed)
+	_clear_composing_stick()
+	_set_overlay_state(OverlayState.TRIAL_ARENA)
+	_is_stamping = false
+	trial_arena.start_run()
+
+
+func _exit_trial_arena() -> void:
+	trial_arena.stop_run()
+	if keyboard_deck.key_pressed.is_connected(trial_arena.handle_key_pressed):
+		keyboard_deck.key_pressed.disconnect(trial_arena.handle_key_pressed)
+	if not keyboard_deck.key_pressed.is_connected(_on_deck_key_pressed):
+		keyboard_deck.key_pressed.connect(_on_deck_key_pressed)
+	keyboard_deck.clear_all_frozen_keys()
+	keyboard_deck.set_highlighted_keys([])
+	keyboard_deck.pulse_space_hint(false)
+	_clear_composing_stick()
+	_set_overlay_state(OverlayState.NONE)
 	_update_visual_cues()
 
 
@@ -509,11 +553,15 @@ func _close_overlay_immediate() -> void:
 
 func _set_overlay_state(next_state: int) -> void:
 	_overlay_state = next_state
+	var in_arena: bool = (next_state == OverlayState.TRIAL_ARENA)
 	top_zone.visible = (next_state == OverlayState.NONE)
-	arena_stub_panel.visible = (next_state == OverlayState.ARENA_STUB)
+	divider_top.visible = not in_arena
+	composing_stick_zone.visible = not in_arena
+	trial_arena.visible = in_arena
 	dial_panel.visible = (next_state == OverlayState.DIAL)
 	tome_panel.visible = (next_state == OverlayState.TOME)
-	_reset_subtitle_default()
+	if not in_arena:
+		_reset_subtitle_default()
 
 
 func _spawn_type_block(letter: String) -> void:
@@ -562,6 +610,8 @@ func _clear_composing_stick() -> void:
 
 
 func _update_visual_cues() -> void:
+	if _overlay_state == OverlayState.TRIAL_ARENA:
+		return
 	var next_keys: Array[String] = []
 
 	if _overlay_state != OverlayState.NONE:
