@@ -405,6 +405,354 @@ static func create_rime_imp_bust(width: int = 48, height: int = 40, inverted: bo
 	return ImageTexture.create_from_image(img)
 
 
+static func create_enemy_bust(round_index: int, inverted: bool = false) -> ImageTexture:
+	if round_index >= 4:
+		return create_arch_lector_bust(60, 44, inverted)
+	if round_index == 3:
+		return create_warden_wax_bust(48, 40, inverted, true, true)
+	if round_index == 2:
+		return create_baffle_jester_bust(48, 40, inverted, true)
+	return create_rime_imp_bust(48, 40, inverted)
+
+
+static func create_baffle_jester_bust(
+	width: int = 48,
+	height: int = 40,
+	inverted: bool = false,
+	use_crimson: bool = true
+) -> ImageTexture:
+	var w: int = maxi(32, width)
+	var h: int = maxi(28, height)
+	var img: Image = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+
+	var c_abyss: Color = PaletteManager.BONE if inverted else PaletteManager.ABYSS
+	var c_slate: Color = PaletteManager.BEVEL if inverted else PaletteManager.SLATE
+	var c_bevel: Color = PaletteManager.SLATE if inverted else PaletteManager.BEVEL
+	var c_bone: Color = PaletteManager.ABYSS if inverted else PaletteManager.BONE
+	var c_crimson: Color = PaletteManager.BONE if inverted else (PaletteManager.CRIMSON if use_crimson else PaletteManager.BONE)
+
+	img.fill(c_abyss)
+
+	# Crossed diamond harlequin background hatch.
+	for y in range(2, h - 2):
+		for x in range(2, w - 2):
+			if ((x + y) % 8 == 0 or (x - y + 64) % 8 == 0) and (x < 10 or x > w - 11):
+				_set_px(img, x, y, c_slate)
+
+	var sx: int = int((w - 48) / 2)
+	var sy: int = int((h - 40) / 2)
+
+	# 1. Twin sweeping jester fool's cap horns with dangling bells.
+	var horn_l: Array[Vector2i] = [
+		Vector2i(18, 12), Vector2i(15, 9), Vector2i(12, 7), Vector2i(9, 6), Vector2i(7, 8), Vector2i(6, 11)
+	]
+	for idx in range(horn_l.size()):
+		var pt: Vector2i = horn_l[idx]
+		var thick: int = 4 if idx < 2 else (3 if idx < 4 else 2)
+		var fill_c: Color = c_crimson if (idx % 2 == 0) else c_bone
+		_fill_rect(img, sx + pt.x, sy + pt.y, thick, thick, fill_c)
+		_set_px(img, sx + pt.x, sy + pt.y, c_bone if fill_c == c_crimson else c_bevel)
+		var rx: int = 47 - pt.x - thick + 1
+		var rfill: Color = c_bone if (idx % 2 == 0) else c_crimson
+		_fill_rect(img, sx + rx, sy + pt.y, thick, thick, rfill)
+
+	# Dangling iron bells at cap tips.
+	_fill_rect(img, sx + 5, sy + 13, 3, 3, c_bone)
+	_set_px(img, sx + 6, sy + 15, c_abyss)
+	_fill_rect(img, sx + 40, sy + 13, 3, 3, c_bone)
+	_set_px(img, sx + 41, sy + 15, c_abyss)
+
+	# Central short peak crest.
+	_fill_rect(img, sx + 22, sy + 6, 4, 5, c_crimson)
+	_fill_rect(img, sx + 23, sy + 4, 2, 2, c_bone)
+	_fill_rect(img, sx + 21, sy + 10, 6, 2, c_bone)
+
+	# 2. Pale woodcut masked face (x=15..32, y=12..27).
+	for y in range(12, 28):
+		var hw: int = 7 if y < 14 else (8 if y < 22 else (7 if y < 25 else 5))
+		for dx in range(-hw, hw + 1):
+			var px: int = sx + 23 + dx + (1 if dx > 0 else 0)
+			if dx == 0:
+				px = sx + 23
+			var col: Color = c_bone
+			if dx == -hw or dx == hw:
+				col = c_bone if dx < 0 else c_bevel
+			elif dx >= 4:
+				col = c_bevel if ((px + y) % 2 == 0) else c_slate
+			_set_px(img, px, sy + y, col)
+		_set_px(img, sx + 24, sy + y, c_bone if y < 26 else c_bevel)
+
+	# Asymmetrical hollow diamond eyes (baffling stare).
+	_fill_rect(img, sx + 16, sy + 16, 5, 4, c_abyss)
+	_fill_rect(img, sx + 18, sy + 17, 2, 2, c_crimson)
+	_fill_rect(img, sx + 27, sy + 15, 5, 5, c_abyss)
+	_fill_rect(img, sx + 29, sy + 16, 2, 2, c_bone)
+	_set_px(img, sx + 29, sy + 18, c_crimson)
+
+	# Sharp slanted smirk & pointed nose.
+	_fill_rect(img, sx + 23, sy + 17, 2, 4, c_bevel)
+	_set_px(img, sx + 22, sy + 21, c_abyss)
+	_fill_rect(img, sx + 17, sy + 23, 13, 1, c_abyss)
+	_fill_rect(img, sx + 18, sy + 24, 11, 2, c_abyss)
+	_set_px(img, sx + 16, sy + 22, c_abyss)
+	_set_px(img, sx + 30, sy + 22, c_abyss)
+	# Crooked teeth notches.
+	_set_px(img, sx + 19, sy + 24, c_bone)
+	_set_px(img, sx + 22, sy + 24, c_bone)
+	_set_px(img, sx + 25, sy + 24, c_bone)
+	_set_px(img, sx + 28, sy + 24, c_bone)
+	_fill_rect(img, sx + 21, sy + 26, 6, 1, c_crimson)
+
+	# 3. Jagged scalloped fool's collar.
+	_fill_rect(img, sx + 6, sy + 29, 36, 9, c_abyss)
+	for row_y in range(29, 38):
+		var inset_x: int = maxi(4, 12 - (row_y - 29) * 2)
+		for px in range(sx + inset_x, sx + 48 - inset_x):
+			var lx: int = px - sx
+			if row_y <= 32:
+				var tooth: int = (lx + row_y) % 6
+				if tooth < 3:
+					_set_px(img, px, sy + row_y, c_crimson if (int(lx / 6) % 2 == 0) else c_bone)
+				else:
+					_set_px(img, px, sy + row_y, c_abyss)
+			else:
+				var body_col: Color = c_slate if (lx >= 25) else c_bevel
+				if (lx % 6 == 0):
+					body_col = c_abyss
+				_set_px(img, px, sy + row_y, body_col)
+	_fill_rect(img, sx + 22, sy + 32, 4, 3, c_crimson)
+	_set_px(img, sx + 23, sy + 33, c_bone)
+
+	# Border rule.
+	_draw_bust_border(img, w, h, c_bevel, c_abyss)
+	return ImageTexture.create_from_image(img)
+
+
+static func create_warden_wax_bust(
+	width: int = 48,
+	height: int = 40,
+	inverted: bool = false,
+	use_crimson: bool = true,
+	use_gold: bool = true
+) -> ImageTexture:
+	var w: int = maxi(32, width)
+	var h: int = maxi(28, height)
+	var img: Image = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+
+	var c_abyss: Color = PaletteManager.BONE if inverted else PaletteManager.ABYSS
+	var c_slate: Color = PaletteManager.BEVEL if inverted else PaletteManager.SLATE
+	var c_bevel: Color = PaletteManager.SLATE if inverted else PaletteManager.BEVEL
+	var c_bone: Color = PaletteManager.ABYSS if inverted else PaletteManager.BONE
+	var c_crimson: Color = PaletteManager.BONE if inverted else (PaletteManager.CRIMSON if use_crimson else PaletteManager.BONE)
+	var c_gold: Color = PaletteManager.ABYSS if inverted else (PaletteManager.GOLD if use_gold else PaletteManager.BONE)
+
+	img.fill(c_abyss)
+
+	for y in range(2, h - 2):
+		for x in range(2, w - 2):
+			if (y % 4 == 0) and (x < 9 or x > w - 10):
+				_set_px(img, x, y, c_slate)
+
+	var sx: int = int((w - 48) / 2)
+	var sy: int = int((h - 40) / 2)
+
+	# 1. Tall Gothic iron hood / cowled helm.
+	for y in range(4, 28):
+		var hw: int = mini(15, 2 + int(float(y - 4) * 0.72))
+		if y > 18:
+			hw = 13
+		if y > 24:
+			hw = 14
+		for dx in range(-hw, hw + 1):
+			var px: int = sx + 23 + dx + (1 if dx > 0 else 0)
+			if dx == 0:
+				px = sx + 23
+			var col: Color = c_slate
+			if dx == -hw or dx == -hw + 1:
+				col = c_bone
+			elif dx == hw or dx == hw - 1:
+				col = c_bevel
+			elif y == 4 or y == 5:
+				col = c_gold
+			elif dx >= 4:
+				col = c_abyss if ((px + y) % 3 == 0) else c_slate
+			else:
+				col = c_bevel if ((px + y) % 4 == 0) else c_slate
+			_set_px(img, px, sy + y, col)
+		_set_px(img, sx + 24, sy + y, c_bevel if y > 7 else c_gold)
+
+	# 2. Recessed iron greathelm visor plate inside hood.
+	_fill_rect(img, sx + 15, sy + 12, 18, 15, c_abyss)
+	_fill_rect(img, sx + 16, sy + 13, 16, 13, c_bevel)
+	_fill_rect(img, sx + 24, sy + 13, 8, 13, c_slate)
+	_fill_rect(img, sx + 16, sy + 13, 16, 1, c_gold)
+	_fill_rect(img, sx + 23, sy + 13, 2, 13, c_bone)
+	# Narrow glowing visor slit.
+	_fill_rect(img, sx + 17, sy + 17, 14, 2, c_abyss)
+	_fill_rect(img, sx + 19, sy + 17, 3, 1, c_gold)
+	_fill_rect(img, sx + 26, sy + 17, 3, 1, c_gold)
+	# Vertical breathing bars.
+	for bx in [18, 20, 26, 28]:
+		_fill_rect(img, sx + bx, sy + 21, 1, 4, c_abyss)
+
+	# 3. Heavy broad mantle shoulders.
+	for row_y in range(28, 38):
+		var inset_x: int = maxi(4, 11 - (row_y - 28) * 2)
+		for px in range(sx + inset_x, sx + 48 - inset_x):
+			var lx: int = px - sx
+			if row_y == 28:
+				_set_px(img, px, sy + row_y, c_gold if (lx % 2 == 0) else c_abyss)
+			elif px == sx + inset_x or px == sx + 47 - inset_x:
+				_set_px(img, px, sy + row_y, c_bone if lx < 24 else c_bevel)
+			else:
+				_set_px(img, px, sy + row_y, c_slate if ((lx + row_y) % 2 == 0) else c_abyss)
+
+	# 4. Prominent Crimson Wax seal medallion rimmed in Relic Gold.
+	_fill_rect(img, sx + 19, sy + 29, 10, 8, c_gold)
+	_fill_rect(img, sx + 20, sy + 30, 8, 6, c_crimson)
+	_fill_rect(img, sx + 21, sy + 28, 6, 1, c_gold)
+	_fill_rect(img, sx + 21, sy + 37, 6, 1, c_gold)
+	_fill_rect(img, sx + 23, sy + 31, 2, 4, c_gold)
+	_fill_rect(img, sx + 22, sy + 32, 4, 2, c_gold)
+	_set_px(img, sx + 23, sy + 32, c_crimson)
+	# Wax drip tails beneath seal.
+	_fill_rect(img, sx + 21, sy + 37, 1, 2, c_crimson)
+	_fill_rect(img, sx + 26, sy + 37, 1, 2, c_crimson)
+
+	_draw_bust_border(img, w, h, c_gold, c_abyss)
+	return ImageTexture.create_from_image(img)
+
+
+static func create_arch_lector_bust(
+	width: int = 60,
+	height: int = 44,
+	inverted: bool = false
+) -> ImageTexture:
+	var w: int = maxi(48, width)
+	var h: int = maxi(40, height)
+	var img: Image = Image.create_empty(w, h, false, Image.FORMAT_RGBA8)
+
+	var c_abyss: Color = PaletteManager.BONE if inverted else PaletteManager.ABYSS
+	var c_slate: Color = PaletteManager.BEVEL if inverted else PaletteManager.SLATE
+	var c_bevel: Color = PaletteManager.SLATE if inverted else PaletteManager.BEVEL
+	var c_bone: Color = PaletteManager.ABYSS if inverted else PaletteManager.BONE
+	var c_crimson: Color = PaletteManager.BONE if inverted else PaletteManager.CRIMSON
+	var c_gold: Color = PaletteManager.ABYSS if inverted else PaletteManager.GOLD
+
+	img.fill(c_abyss)
+
+	# Radiating gilded halo beams behind the Boss mitre.
+	var cx: int = int(w / 2)
+	for ray_x in [cx - 22, cx - 15, cx - 8, cx + 8, cx + 15, cx + 22]:
+		for y in range(2, 18):
+			if (y % 2 == 0):
+				_set_px(img, ray_x, y, c_slate)
+
+	var sx: int = int((w - 60) / 2)
+	var sy: int = int((h - 44) / 2)
+
+	# 1. Floating fractured lead-type runes flanking the Arch-Lector.
+	# Left floating rune tablet.
+	_fill_rect(img, sx + 4, sy + 10, 7, 9, c_gold)
+	_fill_rect(img, sx + 5, sy + 11, 5, 7, c_abyss)
+	_fill_rect(img, sx + 6, sy + 12, 3, 1, c_bone)
+	_fill_rect(img, sx + 7, sy + 13, 1, 4, c_bone)
+	# Right floating rune tablet.
+	_fill_rect(img, sx + 49, sy + 12, 7, 9, c_gold)
+	_fill_rect(img, sx + 50, sy + 13, 5, 7, c_abyss)
+	_fill_rect(img, sx + 51, sy + 14, 3, 1, c_crimson)
+	_fill_rect(img, sx + 52, sy + 15, 1, 3, c_crimson)
+	_fill_rect(img, sx + 51, sy + 18, 3, 1, c_bone)
+	# Small drifting rune fragments.
+	_fill_rect(img, sx + 8, sy + 24, 3, 3, c_bone)
+	_set_px(img, sx + 9, sy + 25, c_abyss)
+	_fill_rect(img, sx + 48, sy + 6, 3, 3, c_gold)
+	_set_px(img, sx + 49, sy + 7, c_abyss)
+
+	# 2. Towering split Babel mitre / crown (y=2..14).
+	for y in range(2, 15):
+		var hw: int = mini(12, 2 + (y - 2))
+		for dx in range(-hw, hw + 1):
+			var px: int = sx + 30 + dx
+			if y < 6 and absi(dx) <= 1:
+				continue
+			if absi(dx) == hw or y == 14:
+				_set_px(img, px, sy + y, c_gold)
+			elif y == 12 or y == 13:
+				_set_px(img, px, sy + y, c_crimson if (dx % 3 != 0) else c_gold)
+			elif absi(dx) == 0 or (y % 3 == 0 and absi(dx) < hw - 1):
+				_set_px(img, px, sy + y, c_gold)
+			else:
+				_set_px(img, px, sy + y, c_bone if dx < 0 else c_bevel)
+
+	# Crown finial spikes.
+	_fill_rect(img, sx + 29, sy + 1, 2, 2, c_gold)
+	_fill_rect(img, sx + 20, sy + 7, 2, 3, c_gold)
+	_fill_rect(img, sx + 38, sy + 7, 2, 3, c_gold)
+
+	# 3. Gaunt hollow skull-like visage under the mitre (x=20..39, y=15..30).
+	for y in range(15, 31):
+		var hw: int = 9 if y < 24 else (7 if y < 28 else 5)
+		for dx in range(-hw, hw + 1):
+			var px: int = sx + 30 + dx
+			var col: Color = c_bone if dx < 2 else c_bevel
+			if absi(dx) == hw:
+				col = c_bone if dx < 0 else c_gold
+			elif dx > 4:
+				col = c_slate if ((px + y) % 2 == 0) else c_bevel
+			_set_px(img, px, sy + y, col)
+
+	# Burning Crimson Wax eyes in deep sockets.
+	_fill_rect(img, sx + 23, sy + 18, 5, 4, c_abyss)
+	_fill_rect(img, sx + 32, sy + 18, 5, 4, c_abyss)
+	_fill_rect(img, sx + 25, sy + 19, 2, 2, c_crimson)
+	_fill_rect(img, sx + 33, sy + 19, 2, 2, c_crimson)
+	_set_px(img, sx + 25, sy + 19, c_gold)
+	_set_px(img, sx + 33, sy + 19, c_gold)
+
+	# Hollow nose bridge and chanting rune-slit jaw.
+	_fill_rect(img, sx + 29, sy + 20, 2, 4, c_abyss)
+	_fill_rect(img, sx + 25, sy + 26, 10, 3, c_abyss)
+	for tx in [26, 28, 30, 32, 34]:
+		_set_px(img, sx + tx, sy + 26, c_bone)
+	_fill_rect(img, sx + 27, sy + 29, 6, 1, c_gold)
+
+	# 4. Ornate gilded vestments & Crimson stole (y=31..42).
+	for row_y in range(31, 42):
+		var inset_x: int = maxi(4, 18 - (row_y - 31) * 2)
+		for px in range(sx + inset_x, sx + 60 - inset_x):
+			var lx: int = px - sx
+			if row_y == 31 or row_y == 32:
+				_set_px(img, px, sy + row_y, c_gold if (lx % 2 == 0) else c_abyss)
+			elif absi(lx - 30) <= 3:
+				_set_px(img, px, sy + row_y, c_crimson)
+				if lx == 27 or lx == 33:
+					_set_px(img, px, sy + row_y, c_gold)
+			elif px == sx + inset_x or px == sx + 59 - inset_x:
+				_set_px(img, px, sy + row_y, c_gold)
+			else:
+				_set_px(img, px, sy + row_y, c_slate if ((lx + row_y) % 2 == 0) else c_abyss)
+
+	# Centered golden diamond relic clasp on stole.
+	_fill_rect(img, sx + 28, sy + 35, 4, 4, c_gold)
+	_fill_rect(img, sx + 29, sy + 36, 2, 2, c_crimson)
+
+	_draw_bust_border(img, w, h, c_gold, c_abyss)
+	return ImageTexture.create_from_image(img)
+
+
+static func _draw_bust_border(img: Image, w: int, h: int, inner_col: Color, outer_col: Color) -> void:
+	_fill_rect(img, 1, 1, w - 2, 1, inner_col)
+	_fill_rect(img, 1, h - 2, w - 2, 1, inner_col)
+	_fill_rect(img, 1, 1, 1, h - 2, inner_col)
+	_fill_rect(img, w - 2, 1, 1, h - 2, inner_col)
+
+	_fill_rect(img, 0, 0, w, 1, outer_col)
+	_fill_rect(img, 0, h - 1, w, 1, outer_col)
+	_fill_rect(img, 0, 0, 1, h, outer_col)
+	_fill_rect(img, w - 1, 0, 1, h, outer_col)
+
+
 static func _set_px(img: Image, x: int, y: int, col: Color) -> void:
 	if x >= 0 and x < img.get_width() and y >= 0 and y < img.get_height():
 		img.set_pixel(x, y, col)
