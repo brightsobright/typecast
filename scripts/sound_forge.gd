@@ -6,7 +6,7 @@ extends Node
 ## so zero per-tap DSP occurs during rapid typing on mobile devices.
 
 const MIX_RATE: int = 22050
-const POOL_SIZE: int = 10
+const POOL_SIZE: int = 12
 const WORD_SCALE_RATIOS: Array[float] = [1.0, 1.045, 1.095, 1.15, 1.21, 1.28, 1.35]
 const CASCADE_RATIOS: Array[float] = [1.0, 1.122, 1.26, 1.498, 1.68]
 
@@ -20,9 +20,17 @@ var _stream_ice_clink: AudioStreamWAV = null
 var _stream_ice_crack: AudioStreamWAV = null
 var _stream_ice_shatter: AudioStreamWAV = null
 var _stream_beat_tick: AudioStreamWAV = null
+var _stream_beat_streak_layer: AudioStreamWAV = null
 var _stream_cascade_ping: AudioStreamWAV = null
 var _stream_typo_scrape: AudioStreamWAV = null
 var _stream_round_end: AudioStreamWAV = null
+var _stream_spell_cast: AudioStreamWAV = null
+var _stream_babel_horn: AudioStreamWAV = null
+var _stream_thorn_sting: AudioStreamWAV = null
+var _stream_enemy_hit: AudioStreamWAV = null
+var _stream_forge_anvil: AudioStreamWAV = null
+var _stream_victory_chord: AudioStreamWAV = null
+var _stream_defeat_toll: AudioStreamWAV = null
 
 var _players: Array[AudioStreamPlayer] = []
 var _next_voice_idx: int = 0
@@ -111,6 +119,16 @@ func play_beat_tick(accented: bool = false) -> void:
 		_play_stream(_stream_beat_tick, 0.96, 0.22)
 
 
+func play_beat_tick_streak(streak: int) -> void:
+	if streak >= 10:
+		_play_stream(_stream_beat_tick, 1.05, 0.34)
+		var ring_pitch: float = 1.25 if streak >= 25 else 1.0
+		var ring_gain: float = 0.28 if streak >= 25 else 0.16
+		_play_stream(_stream_beat_streak_layer, ring_pitch, ring_gain)
+	else:
+		_play_stream(_stream_beat_tick, 0.96, 0.22)
+
+
 func play_cascade_ping(step_index: int = 0) -> void:
 	var clamped_idx: int = clampi(step_index, 0, CASCADE_RATIOS.size() - 1)
 	var ratio: float = CASCADE_RATIOS[clamped_idx]
@@ -124,6 +142,35 @@ func play_typo_scrape() -> void:
 
 func play_round_end() -> void:
 	_play_stream(_stream_round_end, 1.0, 0.88)
+
+
+func play_spell_cast() -> void:
+	_play_stream(_stream_spell_cast, 1.0, 0.92)
+
+
+func play_babel_horn() -> void:
+	_play_stream(_stream_babel_horn, 1.0, 0.85)
+
+
+func play_thorn_sting() -> void:
+	var organic_jitter: float = _pitch_rng.randf_range(0.96, 1.04)
+	_play_stream(_stream_thorn_sting, organic_jitter, 0.92)
+
+
+func play_enemy_hit() -> void:
+	_play_stream(_stream_enemy_hit, 1.0, 1.0)
+
+
+func play_forge_anvil() -> void:
+	_play_stream(_stream_forge_anvil, 1.0, 0.92)
+
+
+func play_victory_chord() -> void:
+	_play_stream(_stream_victory_chord, 1.0, 0.95)
+
+
+func play_defeat_toll() -> void:
+	_play_stream(_stream_defeat_toll, 1.0, 0.92)
 
 
 func _init_voice_pool() -> void:
@@ -175,9 +222,17 @@ func _bake_all_streams() -> void:
 	_stream_ice_crack = _bake_ice_crack(bake_rng)
 	_stream_ice_shatter = _bake_ice_shatter(bake_rng)
 	_stream_beat_tick = _bake_beat_tick(bake_rng)
+	_stream_beat_streak_layer = _bake_beat_streak_layer(bake_rng)
 	_stream_cascade_ping = _bake_cascade_ping(bake_rng)
 	_stream_typo_scrape = _bake_typo_scrape(bake_rng)
 	_stream_round_end = _bake_round_end()
+	_stream_spell_cast = _bake_spell_cast()
+	_stream_babel_horn = _bake_babel_horn(bake_rng)
+	_stream_thorn_sting = _bake_thorn_sting(bake_rng)
+	_stream_enemy_hit = _bake_enemy_hit(bake_rng)
+	_stream_forge_anvil = _bake_forge_anvil(bake_rng)
+	_stream_victory_chord = _bake_victory_chord()
+	_stream_defeat_toll = _bake_defeat_toll()
 
 
 func _bake_click_type(rng: RandomNumberGenerator) -> AudioStreamWAV:
@@ -597,6 +652,231 @@ func _bake_round_end() -> AudioStreamWAV:
 		samples[i] = _soft_clip(sig * 1.0)
 
 	_apply_edge_fades(samples, 16, 1200)
+	return _pack_pcm16(samples)
+
+
+func _bake_beat_streak_layer(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~85 ms crisp medieval frame-drum rim / steel ring overtone for streaks >= 10 / >= 25.
+	var duration_sec: float = 0.085
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var prev_noise: float = 0.0
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var env_ring: float = exp(-t * 42.0)
+		var env_snap: float = exp(-t * 280.0)
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		var hp_noise: float = raw_noise - prev_noise * 0.80
+		prev_noise = raw_noise
+		var sig: float = (
+			sin(TAU * 1174.66 * t) * env_ring * 0.34
+			+ sin(TAU * 1760.0 * t) * env_ring * 0.22
+			+ hp_noise * env_snap * 0.45
+		)
+		samples[i] = _soft_clip(sig * 1.05)
+
+	_apply_edge_fades(samples, 6, 140)
+	return _pack_pcm16(samples)
+
+
+func _bake_spell_cast() -> AudioStreamWAV:
+	# ~320 ms rising arcane harp/bell arpeggio (D4 -> F4 -> A4 -> D5).
+	var duration_sec: float = 0.320
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var freqs: Array[float] = [293.66, 349.23, 440.0, 587.33]
+	var delays: Array[float] = [0.0, 0.045, 0.090, 0.135]
+	var weights: Array[float] = [0.34, 0.32, 0.30, 0.36]
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var sig: float = 0.0
+		for n in range(freqs.size()):
+			var dt: float = t - delays[n]
+			if dt < 0.0:
+				continue
+			var f: float = freqs[n]
+			var attack: float = clampf(dt / 0.004, 0.0, 1.0)
+			var env: float = attack * exp(-dt * 11.5)
+			var env_h2: float = attack * exp(-dt * 18.0)
+			sig += (sin(TAU * f * dt) * env + sin(TAU * f * 2.0 * dt) * env_h2 * 0.28) * weights[n]
+		samples[i] = _soft_clip(sig * 1.05)
+
+	_apply_edge_fades(samples, 10, 420)
+	return _pack_pcm16(samples)
+
+
+func _bake_babel_horn(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~340 ms dissonant low medieval brass/reed warning blast.
+	var duration_sec: float = 0.340
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var phase_a: float = 0.0
+	var phase_b: float = 0.0
+	var lp_noise: float = 0.0
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var attack: float = clampf(t / 0.018, 0.0, 1.0)
+		var env: float = attack * exp(-t * 4.8)
+		var freq_a: float = lerpf(130.81, 123.47, clampf(t / 0.30, 0.0, 1.0))
+		var freq_b: float = lerpf(185.0, 174.61, clampf(t / 0.30, 0.0, 1.0))
+		phase_a += (TAU * freq_a) / float(MIX_RATE)
+		phase_b += (TAU * freq_b) / float(MIX_RATE)
+
+		var reed_a: float = sin(phase_a) * 0.65 + sin(phase_a * 2.0) * 0.28 + sin(phase_a * 3.0) * 0.16
+		var reed_b: float = sin(phase_b) * 0.50 + sin(phase_b * 2.0) * 0.20
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		lp_noise = lerpf(lp_noise, raw_noise, 0.18)
+		var sig: float = (reed_a + reed_b + lp_noise * 0.22) * env * 0.52
+		samples[i] = _soft_clip(sig * 1.15)
+
+	_apply_edge_fades(samples, 20, 480)
+	return _pack_pcm16(samples)
+
+
+func _bake_thorn_sting(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~110 ms sharp metallic prick + low thud when tapping a thorned key.
+	var duration_sec: float = 0.110
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var prev_noise: float = 0.0
+	var phase_thud: float = 0.0
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var f_thud: float = lerpf(220.0, 72.0, clampf(t / 0.065, 0.0, 1.0))
+		phase_thud += (TAU * f_thud) / float(MIX_RATE)
+		var env_prick: float = exp(-t * 180.0)
+		var env_ring: float = exp(-t * 68.0)
+		var env_thud: float = exp(-t * 36.0)
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		var hp_noise: float = raw_noise - prev_noise * 0.85
+		prev_noise = raw_noise
+		var sig: float = (
+			hp_noise * env_prick * 0.72
+			+ sin(TAU * 2840.0 * t) * env_ring * 0.26
+			+ sin(phase_thud) * env_thud * 0.58
+		)
+		samples[i] = _soft_clip(sig * 1.2)
+
+	_apply_edge_fades(samples, 6, 150)
+	return _pack_pcm16(samples)
+
+
+func _bake_enemy_hit(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~200 ms heavy muffled war-drum strike when enemy fuse deals HP damage.
+	var duration_sec: float = 0.200
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var phase_sub: float = 0.0
+	var lp_noise: float = 0.0
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var freq_sub: float = lerpf(118.0, 42.0, clampf(t / 0.14, 0.0, 1.0))
+		phase_sub += (TAU * freq_sub) / float(MIX_RATE)
+		var env_sub: float = exp(-t * 15.0)
+		var env_slap: float = exp(-t * 95.0)
+		var raw_noise: float = rng.randf_range(-1.0, 1.0)
+		lp_noise = lerpf(lp_noise, raw_noise, 0.24)
+		var sig: float = (
+			sin(phase_sub) * env_sub * 0.82
+			+ sin(TAU * 175.0 * t) * exp(-t * 28.0) * 0.24
+			+ lp_noise * env_slap * 0.50
+		)
+		samples[i] = _soft_clip(sig * 1.3)
+
+	_apply_edge_fades(samples, 10, 300)
+	return _pack_pcm16(samples)
+
+
+func _bake_forge_anvil(rng: RandomNumberGenerator) -> AudioStreamWAV:
+	# ~310 ms ringing hammer-on-anvil chime on picking a Forge upgrade.
+	var duration_sec: float = 0.310
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var attack: float = clampf(t / 0.002, 0.0, 1.0)
+		var env_ring: float = attack * exp(-t * 9.0)
+		var env_high: float = attack * exp(-t * 15.0)
+		var env_hit: float = exp(-t * 320.0)
+		var click: float = rng.randf_range(-1.0, 1.0)
+		var sig: float = (
+			sin(TAU * 932.33 * t) * env_ring * 0.42
+			+ sin(TAU * 1864.66 * t) * env_high * 0.28
+			+ sin(TAU * 2793.83 * t) * env_high * 0.16
+			+ sin(TAU * 1400.0 * t) * env_ring * 0.14
+			+ click * env_hit * 0.40
+		)
+		samples[i] = _soft_clip(sig * 1.1)
+
+	_apply_edge_fades(samples, 6, 420)
+	return _pack_pcm16(samples)
+
+
+func _bake_victory_chord() -> AudioStreamWAV:
+	# ~600 ms triumphant medieval D-major/fifth fanfare chord.
+	var duration_sec: float = 0.600
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var freqs: Array[float] = [293.66, 440.0, 587.33, 880.0]
+	var delays: Array[float] = [0.0, 0.055, 0.110, 0.165]
+	var weights: Array[float] = [0.36, 0.30, 0.28, 0.24]
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var sig: float = 0.0
+		for n in range(freqs.size()):
+			var dt: float = t - delays[n]
+			if dt < 0.0:
+				continue
+			var f: float = freqs[n]
+			var attack: float = clampf(dt / 0.008, 0.0, 1.0)
+			var env: float = attack * exp(-dt * 4.4)
+			var env_h2: float = attack * exp(-dt * 7.5)
+			sig += (sin(TAU * f * dt) * env + sin(TAU * f * 2.0 * dt) * env_h2 * 0.26) * weights[n]
+		samples[i] = _soft_clip(sig * 1.02)
+
+	_apply_edge_fades(samples, 16, 1200)
+	return _pack_pcm16(samples)
+
+
+func _bake_defeat_toll() -> AudioStreamWAV:
+	# ~640 ms solemn low abbey funeral bell toll.
+	var duration_sec: float = 0.640
+	var sample_count: int = int(round(duration_sec * float(MIX_RATE)))
+	var samples: PackedFloat32Array = PackedFloat32Array()
+	samples.resize(sample_count)
+
+	var partials: Array[float] = [110.0, 164.81, 220.0, 261.63]
+	var weights: Array[float] = [0.50, 0.24, 0.22, 0.16]
+	var decays: Array[float] = [3.2, 4.5, 5.2, 6.8]
+
+	for i in range(sample_count):
+		var t: float = float(i) / float(MIX_RATE)
+		var attack: float = clampf(t / 0.006, 0.0, 1.0)
+		var sig: float = 0.0
+		for n in range(partials.size()):
+			sig += sin(TAU * partials[n] * t) * attack * exp(-t * decays[n]) * weights[n]
+		samples[i] = _soft_clip(sig * 1.08)
+
+	_apply_edge_fades(samples, 14, 1400)
 	return _pack_pcm16(samples)
 
 

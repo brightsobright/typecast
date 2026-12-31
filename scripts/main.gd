@@ -1,12 +1,9 @@
 extends Control
 
-## Typecast — Milestone 1 PR #3 Main Menu & Trial Arena host.
-## Wires the reusable tactile KeyboardDeck, pre-baked SoundForge WAV pool,
-## persistent SettingsStore, live diegetic menu, and playable 90s TrialArena.
-
-const COLOR_SLATE: Color = Color(0.0980392, 0.121569, 0.113725, 1.0)       # #191F1D
-const COLOR_BEVEL: Color = Color(0.427451, 0.482353, 0.462745, 1.0)        # #6D7B76
-const COLOR_BONE: Color = Color(0.862745, 0.901961, 0.878431, 1.0)         # #DCE6E0
+## Typecast — Milestone 2 Main Menu, ForgeScreen, & 4-Round Trial Arena host.
+## Wires the reusable tactile KeyboardDeck (strict single-consumer routing),
+## pre-baked SoundForge WAV pool, persistent SettingsStore, RunState save/LOAD,
+## RecordsStore Top 10 tab inside TOME, ForgeScreen, and evolving ambient palette.
 
 const MAX_TOME_WIDTH: float = 360.0
 const MOBILE_SIDE_PADDING: int = 10
@@ -18,9 +15,6 @@ const CASTLE_ART_H: int = 116
 const BACKDROP_TILE_SIZE: int = 64
 const DIVIDER_W: int = 332
 const DIVIDER_H: int = 8
-
-const VIGNETTE_BASE_ALPHA: float = 0.03
-const VIGNETTE_PEAK_ALPHA: float = 0.10
 
 const MAX_WORD_LEN: int = 6
 const BLOCK_SIZE: Vector2 = Vector2(36.0, 40.0)
@@ -35,6 +29,7 @@ const MENU_SPELLS: Array[String] = ["PLAY", "LOAD", "DIAL", "TOME", "QUIT"]
 enum OverlayState {
 	NONE,
 	TRIAL_ARENA,
+	FORGE,
 	DIAL,
 	TOME,
 }
@@ -63,6 +58,7 @@ enum OverlayState {
 @onready var badge_quit: CarvedBlock = $SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow/BadgeQuit
 
 @onready var trial_arena: TrialArena = $SafeAreaMargin/TomeColumn/TrialArena
+@onready var forge_screen: ForgeScreen = $SafeAreaMargin/TomeColumn/ForgeScreen
 
 @onready var dial_panel: PanelContainer = $SafeAreaMargin/TomeColumn/DialPanel
 @onready var dial_back_btn: Button = $SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/HeaderRow/DialBackBtn
@@ -77,8 +73,17 @@ enum OverlayState {
 
 @onready var tome_panel: PanelContainer = $SafeAreaMargin/TomeColumn/TomePanel
 @onready var tome_back_btn: Button = $SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/HeaderRow/TomeBackBtn
+@onready var tome_header_title: Label = $SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/HeaderRow/HeaderTitle
+@onready var grimoire_tab_btn: Button = $SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/TabRow/GrimoireTabBtn
+@onready var records_tab_btn: Button = $SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/TabRow/RecordsTabBtn
+@onready var tome_grimoire_body: VBoxContainer = $SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body
+@onready var tome_records_body: VBoxContainer = $SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/RecordsBody
+@onready var tome_records_list: VBoxContainer = $SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/RecordsBody/RecordsList
 
 var settings_store: SettingsStore = SettingsStore.new()
+var records_store: RecordsStore = RecordsStore.new()
+var active_run_state: RunState = null
+
 var _badge_map: Dictionary = {}
 var _block_style: StyleBoxEmpty = null
 
@@ -87,6 +92,8 @@ var _typed_blocks: Array[CarvedBlock] = []
 var _active_tweens: Array[Tween] = []
 
 var _overlay_state: int = OverlayState.NONE
+var _has_valid_save: bool = false
+var _tome_showing_records: bool = false
 var _has_interacted: bool = false
 var _is_stamping: bool = false
 var _is_quitting: bool = false
@@ -114,15 +121,21 @@ func _ready() -> void:
 	}
 
 	settings_store.load_settings()
+	records_store.load_records()
 	_apply_settings_to_systems()
 	_sync_dial_controls()
 
-	trial_arena.setup(keyboard_deck, sound_forge, settings_store)
+	trial_arena.setup(keyboard_deck, sound_forge, settings_store, records_store)
+	forge_screen.setup(sound_forge)
 
 	_apply_woodcut_art()
 	_update_layout_framing()
 	_setup_ambient_motion()
+	_apply_ambient_palette(1)
 	_connect_signals()
+	_route_deck_input_to("MENU")
+	_refresh_load_badge_state()
+	_set_tome_tab(false)
 	_update_visual_cues()
 
 	get_viewport().size_changed.connect(_update_layout_framing)
@@ -140,16 +153,20 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		if _overlay_state == OverlayState.TRIAL_ARENA and is_instance_valid(trial_arena):
 			trial_arena.pause_run()
+		elif _overlay_state == OverlayState.FORGE and active_run_state != null:
+			active_run_state.save_to_disk()
+		elif _overlay_state == OverlayState.DIAL:
+			settings_store.save_settings()
 		if is_instance_valid(keyboard_deck):
 			keyboard_deck.release_all_keys()
-		if _overlay_state == OverlayState.DIAL:
-			settings_store.save_settings()
 	elif what == NOTIFICATION_WM_GO_BACK_REQUEST:
 		if _overlay_state == OverlayState.TRIAL_ARENA:
 			if trial_arena.is_active():
 				trial_arena.pause_run()
 			elif trial_arena.is_paused() or trial_arena.is_summary_ready():
-				_exit_trial_arena()
+				_exit_to_title()
+		elif _overlay_state == OverlayState.FORGE:
+			_exit_to_title()
 		elif _overlay_state != OverlayState.NONE and not _is_stamping:
 			_close_overlay_with_feedback()
 
@@ -165,7 +182,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			elif trial_arena.is_paused():
 				trial_arena.resume_run()
 			elif trial_arena.is_summary_ready():
-				_exit_trial_arena()
+				_exit_to_title()
+			get_viewport().set_input_as_handled()
+		elif _overlay_state == OverlayState.FORGE:
+			_exit_to_title()
 			get_viewport().set_input_as_handled()
 		elif _overlay_state != OverlayState.NONE and not _is_stamping:
 			_close_overlay_with_feedback()
@@ -173,19 +193,25 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 
 func _connect_signals() -> void:
-	keyboard_deck.key_pressed.connect(_on_deck_key_pressed)
-
 	badge_play.gui_input.connect(_on_badge_gui_input.bind("PLAY"))
 	badge_load.gui_input.connect(_on_badge_gui_input.bind("LOAD"))
 	badge_dial.gui_input.connect(_on_badge_gui_input.bind("DIAL"))
 	badge_tome.gui_input.connect(_on_badge_gui_input.bind("TOME"))
 	badge_quit.gui_input.connect(_on_badge_gui_input.bind("QUIT"))
 
-	trial_arena.exit_to_title_requested.connect(_exit_trial_arena)
+	trial_arena.exit_to_title_requested.connect(_exit_to_title)
 	trial_arena.shake_requested.connect(_trigger_desk_shake)
+	trial_arena.forge_requested.connect(_enter_forge_screen)
+	trial_arena.round_palette_changed.connect(_apply_ambient_palette)
+
+	forge_screen.upgrade_chosen.connect(_on_forge_upgrade_chosen)
+	forge_screen.exit_to_title_requested.connect(_exit_to_title)
+	forge_screen.shake_requested.connect(_trigger_desk_shake)
 
 	dial_back_btn.pressed.connect(_on_back_button_pressed)
 	tome_back_btn.pressed.connect(_on_back_button_pressed)
+	grimoire_tab_btn.pressed.connect(_on_grimoire_tab_pressed)
+	records_tab_btn.pressed.connect(_on_records_tab_pressed)
 
 	haptics_toggle_btn.pressed.connect(_on_haptics_toggle_pressed)
 	shake_toggle_btn.pressed.connect(_on_shake_toggle_pressed)
@@ -196,6 +222,23 @@ func _connect_signals() -> void:
 	sfx_slider.drag_ended.connect(_on_sfx_slider_drag_ended)
 	beat_slider.value_changed.connect(_on_beat_slider_changed)
 	beat_slider.drag_ended.connect(_on_beat_slider_drag_ended)
+
+
+func _route_deck_input_to(target: String) -> void:
+	# Strictly disconnect ALL consumers first so two screens can never read one keystroke.
+	if keyboard_deck.key_pressed.is_connected(_on_deck_key_pressed):
+		keyboard_deck.key_pressed.disconnect(_on_deck_key_pressed)
+	if keyboard_deck.key_pressed.is_connected(trial_arena.handle_key_pressed):
+		keyboard_deck.key_pressed.disconnect(trial_arena.handle_key_pressed)
+	if keyboard_deck.key_pressed.is_connected(forge_screen.handle_key_pressed):
+		keyboard_deck.key_pressed.disconnect(forge_screen.handle_key_pressed)
+
+	if target == "ARENA":
+		keyboard_deck.key_pressed.connect(trial_arena.handle_key_pressed)
+	elif target == "FORGE":
+		keyboard_deck.key_pressed.connect(forge_screen.handle_key_pressed)
+	else:
+		keyboard_deck.key_pressed.connect(_on_deck_key_pressed)
 
 
 func _apply_settings_to_systems() -> void:
@@ -273,7 +316,7 @@ func _update_layout_framing() -> void:
 	safe_area_margin.add_theme_constant_override("margin_top", margin_top)
 	safe_area_margin.add_theme_constant_override("margin_bottom", margin_bottom)
 
-	# Center drifting bone-dust motes across the full visible viewport.
+	# Center drifting dust motes across the full visible viewport.
 	dust_motes.position = vp_size * 0.5
 	dust_motes.emission_rect_extents = vp_size * 0.5
 
@@ -285,30 +328,10 @@ func _apply_margin_shake(offset_x: float) -> void:
 
 
 func _setup_ambient_motion() -> void:
-	if _flicker_tween != null and _flicker_tween.is_valid():
-		_flicker_tween.kill()
 	if _crest_tween != null and _crest_tween.is_valid():
 		_crest_tween.kill()
 	if _cursor_tween != null and _cursor_tween.is_valid():
 		_cursor_tween.kill()
-
-	var base_col: Color = candle_vignette.color
-	candle_vignette.color = Color(base_col.r, base_col.g, base_col.b, VIGNETTE_BASE_ALPHA)
-
-	_flicker_tween = create_tween()
-	_flicker_tween.set_loops()
-	_flicker_tween.tween_property(
-		candle_vignette,
-		"color:a",
-		VIGNETTE_PEAK_ALPHA,
-		1.4
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	_flicker_tween.tween_property(
-		candle_vignette,
-		"color:a",
-		VIGNETTE_BASE_ALPHA,
-		1.8
-	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 	# Gentle breathing highlight on the overlapping TYPECAST crest plaque.
 	_crest_tween = create_tween()
@@ -334,6 +357,33 @@ func _setup_ambient_motion() -> void:
 	_cursor_tween.tween_property(stick_cursor, "modulate:a", 0.0, 0.0)
 	_cursor_tween.tween_interval(0.42)
 	_cursor_tween.tween_property(stick_cursor, "modulate:a", 1.0, 0.0)
+
+
+func _apply_ambient_palette(round_index: int) -> void:
+	var r: int = clampi(round_index, 1, 4)
+	dust_motes.amount = PaletteManager.dust_amount(r)
+	dust_motes.color = PaletteManager.dust_color(r)
+
+	var base_vig: Color = PaletteManager.vignette_color(r)
+	var peak_alpha: float = PaletteManager.vignette_peak_alpha(r)
+	candle_vignette.color = base_vig
+
+	if _flicker_tween != null and _flicker_tween.is_valid():
+		_flicker_tween.kill()
+	_flicker_tween = create_tween()
+	_flicker_tween.set_loops()
+	_flicker_tween.tween_property(
+		candle_vignette,
+		"color:a",
+		peak_alpha,
+		1.2 if r >= 4 else 1.4
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	_flicker_tween.tween_property(
+		candle_vignette,
+		"color:a",
+		base_vig.a,
+		1.6 if r >= 4 else 1.8
+	).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _on_deck_key_pressed(key_id: String) -> void:
@@ -391,7 +441,7 @@ func _on_badge_gui_input(event: InputEvent, spell_name: String) -> void:
 	sound_forge.reset_word_pitch()
 	_clear_composing_stick()
 	if spell_name == "LOAD":
-		_execute_load_stub()
+		_execute_load_run(false)
 	else:
 		_execute_menu_spell(spell_name, false)
 
@@ -448,9 +498,7 @@ func _handle_space_stamp() -> void:
 		return
 
 	if word == "LOAD":
-		_execute_load_stub()
-		_clear_composing_stick()
-		_update_visual_cues()
+		_execute_load_run(true)
 		return
 
 	if MENU_SPELLS.has(word):
@@ -463,10 +511,31 @@ func _handle_space_stamp() -> void:
 		_update_visual_cues()
 
 
-func _execute_load_stub() -> void:
-	sound_forge.play_dull_tink()
-	_trigger_desk_shake(2.2, 0.10)
-	_flash_subtitle("NO SAVED RUN")
+func _execute_load_run(from_stick: bool) -> void:
+	var loaded: RunState = RunState.new()
+	if not loaded.load_from_disk():
+		_has_valid_save = false
+		_clear_composing_stick()
+		sound_forge.play_dull_tink()
+		_trigger_desk_shake(2.2, 0.10)
+		_flash_subtitle("NO SAVED RUN")
+		_update_visual_cues()
+		return
+
+	_is_stamping = true
+	if from_stick:
+		_flash_typed_blocks()
+	sound_forge.play_space_thock()
+	sound_forge.play_seal_chord()
+	_trigger_desk_shake(4.0, 0.14)
+	await _run_hitstop(HITSTOP_SEC)
+	_clear_composing_stick()
+
+	active_run_state = loaded
+	if loaded.phase == "FORGE":
+		_enter_forge_screen()
+	else:
+		_enter_trial_arena(true)
 
 
 func _execute_menu_spell(spell: String, from_stick: bool) -> void:
@@ -488,41 +557,139 @@ func _execute_menu_spell(spell: String, from_stick: bool) -> void:
 
 	_clear_composing_stick()
 	if spell == "PLAY":
-		_enter_trial_arena()
+		var fresh: RunState = RunState.new()
+		fresh.init_new_run(-1, keyboard_deck.get_last_input_type())
+		active_run_state = fresh
+		_enter_trial_arena(false)
 		return
 	elif spell == "DIAL":
 		_sync_dial_controls()
 		_set_overlay_state(OverlayState.DIAL)
 	elif spell == "TOME":
+		records_store.load_records()
+		_populate_records_list()
+		_set_tome_tab(_tome_showing_records)
 		_set_overlay_state(OverlayState.TOME)
 
 	_is_stamping = false
 	_update_visual_cues()
 
 
-func _enter_trial_arena() -> void:
-	if keyboard_deck.key_pressed.is_connected(_on_deck_key_pressed):
-		keyboard_deck.key_pressed.disconnect(_on_deck_key_pressed)
-	if not keyboard_deck.key_pressed.is_connected(trial_arena.handle_key_pressed):
-		keyboard_deck.key_pressed.connect(trial_arena.handle_key_pressed)
+func _enter_trial_arena(resuming: bool) -> void:
+	if active_run_state == null:
+		active_run_state = RunState.new()
+		active_run_state.init_new_run(-1, keyboard_deck.get_last_input_type())
+	_route_deck_input_to("ARENA")
 	_clear_composing_stick()
 	_set_overlay_state(OverlayState.TRIAL_ARENA)
 	_is_stamping = false
-	trial_arena.start_run()
+	trial_arena.start_round(active_run_state, resuming)
 
 
-func _exit_trial_arena() -> void:
-	trial_arena.stop_run()
-	if keyboard_deck.key_pressed.is_connected(trial_arena.handle_key_pressed):
-		keyboard_deck.key_pressed.disconnect(trial_arena.handle_key_pressed)
-	if not keyboard_deck.key_pressed.is_connected(_on_deck_key_pressed):
-		keyboard_deck.key_pressed.connect(_on_deck_key_pressed)
+func _enter_forge_screen() -> void:
+	var arena_state: RunState = trial_arena.get_run_state()
+	if arena_state != null:
+		active_run_state = arena_state
+	if active_run_state == null:
+		_exit_to_title()
+		return
+	_route_deck_input_to("FORGE")
+	_clear_composing_stick()
 	keyboard_deck.clear_all_frozen_keys()
+	keyboard_deck.clear_all_thorns()
+	keyboard_deck.clear_babel(false)
 	keyboard_deck.set_highlighted_keys([])
 	keyboard_deck.pulse_space_hint(false)
+	keyboard_deck.set_palette_round(active_run_state.current_round)
+	_apply_ambient_palette(active_run_state.current_round)
+	_set_overlay_state(OverlayState.FORGE)
+	_is_stamping = false
+	forge_screen.open_forge(active_run_state, active_run_state.last_forge_healed)
+
+
+func _on_forge_upgrade_chosen(_upgrade_id: String) -> void:
+	if active_run_state == null:
+		_exit_to_title()
+		return
+	_enter_trial_arena(false)
+
+
+func _exit_to_title() -> void:
+	if _overlay_state == OverlayState.TRIAL_ARENA:
+		var arena_state: RunState = trial_arena.get_run_state()
+		if arena_state != null:
+			active_run_state = arena_state
+		if trial_arena.is_active() or trial_arena.is_paused():
+			trial_arena.sync_state_for_save()
+		trial_arena.stop_run()
+	elif _overlay_state == OverlayState.FORGE and active_run_state != null:
+		active_run_state.phase = "FORGE"
+		active_run_state.save_to_disk()
+
+	_route_deck_input_to("MENU")
+	keyboard_deck.reset_all_visuals()
+	_apply_ambient_palette(1)
 	_clear_composing_stick()
+	_refresh_load_badge_state()
+	records_store.load_records()
 	_set_overlay_state(OverlayState.NONE)
+	_is_stamping = false
 	_update_visual_cues()
+
+
+func _refresh_load_badge_state() -> void:
+	_has_valid_save = RunState.has_valid_save()
+
+
+func _set_tome_tab(show_records: bool) -> void:
+	_tome_showing_records = show_records
+	tome_grimoire_body.visible = not show_records
+	tome_records_body.visible = show_records
+	tome_header_title.text = "TOME — RECORDS" if show_records else "TOME — GRIMOIRE"
+	grimoire_tab_btn.disabled = not show_records
+	records_tab_btn.disabled = show_records
+	if show_records:
+		_populate_records_list()
+
+
+func _populate_records_list() -> void:
+	for child in tome_records_list.get_children():
+		child.queue_free()
+
+	var runs: Array[Dictionary] = records_store.get_top_runs()
+	if runs.is_empty():
+		var empty_lbl: Label = Label.new()
+		empty_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		empty_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		empty_lbl.add_theme_font_size_override("font_size", 8)
+		empty_lbl.add_theme_color_override("font_color", PaletteManager.BEVEL)
+		empty_lbl.text = "NO TRIALS RECORDED YET"
+		tome_records_list.add_child(empty_lbl)
+		return
+
+	for i in range(runs.size()):
+		var r: Dictionary = runs[i]
+		var score_val: int = int(r.get("total_score", 0))
+		var victory: bool = bool(r.get("victory", false))
+		var rnd: int = int(r.get("round_reached", 1))
+		var wpm: int = int(round(float(r.get("avg_wpm", 0.0))))
+		var input_str: String = str(r.get("input_type", "KB"))
+		var tag_str: String = "WIN" if victory else ("R%d" % rnd)
+
+		var row_lbl: Label = Label.new()
+		row_lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		row_lbl.add_theme_font_size_override("font_size", 8)
+		var row_col: Color = PaletteManager.relic_color(3) if (i == 0 and victory) else (PaletteManager.BONE if i < 3 else PaletteManager.BEVEL)
+		row_lbl.add_theme_color_override("font_color", row_col)
+		row_lbl.text = "#%d %s  %s  %dW  %s" % [
+			i + 1,
+			ScoreEngine.format_compact(score_val),
+			tag_str,
+			wpm,
+			input_str,
+		]
+		tome_records_list.add_child(row_lbl)
 
 
 func _stamp_and_run_overlay_back() -> void:
@@ -554,13 +721,15 @@ func _close_overlay_immediate() -> void:
 func _set_overlay_state(next_state: int) -> void:
 	_overlay_state = next_state
 	var in_arena: bool = (next_state == OverlayState.TRIAL_ARENA)
+	var in_forge: bool = (next_state == OverlayState.FORGE)
 	top_zone.visible = (next_state == OverlayState.NONE)
-	divider_top.visible = not in_arena
-	composing_stick_zone.visible = not in_arena
+	divider_top.visible = (not in_arena) and (not in_forge)
+	composing_stick_zone.visible = (not in_arena) and (not in_forge)
 	trial_arena.visible = in_arena
+	forge_screen.visible = in_forge
 	dial_panel.visible = (next_state == OverlayState.DIAL)
 	tome_panel.visible = (next_state == OverlayState.TOME)
-	if not in_arena:
+	if not in_arena and not in_forge:
 		_reset_subtitle_default()
 
 
@@ -580,7 +749,7 @@ func _spawn_type_block(letter: String) -> void:
 	lbl.text = letter
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_color_override("font_color", COLOR_BONE)
+	lbl.add_theme_color_override("font_color", PaletteManager.BONE)
 	lbl.add_theme_font_size_override("font_size", BLOCK_FONT_SIZE)
 	block.add_child(lbl)
 
@@ -610,7 +779,7 @@ func _clear_composing_stick() -> void:
 
 
 func _update_visual_cues() -> void:
-	if _overlay_state == OverlayState.TRIAL_ARENA:
+	if _overlay_state == OverlayState.TRIAL_ARENA or _overlay_state == OverlayState.FORGE:
 		return
 	var next_keys: Array[String] = []
 
@@ -639,7 +808,7 @@ func _update_visual_cues() -> void:
 				break
 		for sp in MENU_SPELLS:
 			var is_match: bool = (sp == matched_spell)
-			var is_load_ack: bool = (is_match and sp == "LOAD")
+			var is_load_ack: bool = (is_match and sp == "LOAD" and not _has_valid_save)
 			_style_menu_badge(sp, is_match, is_load_ack)
 
 		if matched_spell != "":
@@ -659,39 +828,39 @@ func _style_menu_badge(spell: String, highlighted: bool, is_dim_ack: bool) -> vo
 		return
 	var lbl: Label = badge.get_node_or_null("Label") as Label
 
-	if spell == "LOAD":
+	if spell == "LOAD" and not _has_valid_save:
 		if is_dim_ack:
 			badge.accent_highlight = true
 			badge.rim_width = 2
-			badge.rim_color = COLOR_BEVEL
-			badge.lip_color = COLOR_BEVEL
+			badge.rim_color = PaletteManager.BEVEL
+			badge.lip_color = PaletteManager.BEVEL
 			badge.show_corner_glint = false
 			if lbl != null:
-				lbl.add_theme_color_override("font_color", COLOR_BEVEL)
+				lbl.add_theme_color_override("font_color", PaletteManager.BEVEL)
 		else:
 			badge.accent_highlight = false
 			badge.rim_width = 1
-			badge.rim_color = COLOR_BEVEL
-			badge.lip_color = COLOR_SLATE
+			badge.rim_color = PaletteManager.BEVEL
+			badge.lip_color = PaletteManager.SLATE
 			badge.show_corner_glint = false
 			if lbl != null:
-				lbl.add_theme_color_override("font_color", COLOR_BEVEL)
+				lbl.add_theme_color_override("font_color", PaletteManager.BEVEL)
 	elif highlighted:
 		badge.accent_highlight = true
 		badge.rim_width = 2
-		badge.rim_color = COLOR_BONE
-		badge.lip_color = COLOR_BONE
+		badge.rim_color = PaletteManager.BONE
+		badge.lip_color = PaletteManager.BONE
 		badge.show_corner_glint = true
 		if lbl != null:
-			lbl.add_theme_color_override("font_color", COLOR_BONE)
+			lbl.add_theme_color_override("font_color", PaletteManager.BONE)
 	else:
 		badge.accent_highlight = false
 		badge.rim_width = 2
-		badge.rim_color = COLOR_BONE
-		badge.lip_color = COLOR_BEVEL
+		badge.rim_color = PaletteManager.BONE
+		badge.lip_color = PaletteManager.BEVEL
 		badge.show_corner_glint = true
 		if lbl != null:
-			lbl.add_theme_color_override("font_color", COLOR_BONE)
+			lbl.add_theme_color_override("font_color", PaletteManager.BONE)
 
 	badge.queue_redraw()
 
@@ -700,7 +869,7 @@ func _flash_subtitle(msg: String) -> void:
 	if _flash_timer_tween != null and _flash_timer_tween.is_valid():
 		_flash_timer_tween.kill()
 	stick_subtitle.text = msg
-	stick_subtitle.add_theme_color_override("font_color", COLOR_BONE)
+	stick_subtitle.add_theme_color_override("font_color", PaletteManager.BONE)
 	_flash_timer_tween = create_tween()
 	_flash_timer_tween.tween_interval(1.1)
 	_flash_timer_tween.tween_callback(_reset_subtitle_default)
@@ -708,7 +877,7 @@ func _flash_subtitle(msg: String) -> void:
 
 func _reset_subtitle_default() -> void:
 	stick_subtitle.text = DEFAULT_SUBTITLE_OVERLAY if _overlay_state != OverlayState.NONE else DEFAULT_SUBTITLE_MENU
-	stick_subtitle.add_theme_color_override("font_color", COLOR_BEVEL)
+	stick_subtitle.add_theme_color_override("font_color", PaletteManager.BEVEL)
 
 
 func _trigger_desk_shake(strength_px: float, duration_sec: float) -> void:
@@ -766,6 +935,17 @@ func _on_back_button_pressed() -> void:
 	if _is_stamping:
 		return
 	_close_overlay_with_feedback()
+
+
+func _on_grimoire_tab_pressed() -> void:
+	sound_forge.play_ui_confirm(0.96)
+	_set_tome_tab(false)
+
+
+func _on_records_tab_pressed() -> void:
+	sound_forge.play_ui_confirm(1.06)
+	records_store.load_records()
+	_set_tome_tab(true)
 
 
 func _on_haptics_toggle_pressed() -> void:

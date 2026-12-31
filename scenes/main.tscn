@@ -1,4 +1,4 @@
-[gd_scene load_steps=12 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Theme" path="res://theme/typecast_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/sound_forge.gd" id="7_sound_forge"]
 [ext_resource type="Script" path="res://scripts/woodcut_slider.gd" id="8_woodcut_slider"]
 [ext_resource type="PackedScene" path="res://scenes/trial_arena.tscn" id="9_trial_arena"]
+[ext_resource type="PackedScene" path="res://scenes/forge_screen.tscn" id="10_forge_screen"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
@@ -308,6 +309,10 @@ vertical_alignment = 1
 visible = false
 layout_mode = 2
 
+[node name="ForgeScreen" parent="SafeAreaMargin/TomeColumn" instance=ExtResource("10_forge_screen")]
+visible = false
+layout_mode = 2
+
 [node name="DialPanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
 visible = false
 custom_minimum_size = Vector2(0, 224)
@@ -506,7 +511,7 @@ horizontal_alignment = 1
 
 [node name="TomePanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
 visible = false
-custom_minimum_size = Vector2(0, 224)
+custom_minimum_size = Vector2(0, 232)
 layout_mode = 2
 mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
@@ -519,15 +524,15 @@ recessed = true
 [node name="TomeMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/TomePanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 12
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
 
 [node name="TomeVBox" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 4
 
 [node name="HeaderRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox"]
 layout_mode = 2
@@ -535,9 +540,10 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 
 [node name="TomeBackBtn" type="Button" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/HeaderRow"]
-custom_minimum_size = Vector2(38, 24)
+custom_minimum_size = Vector2(36, 22)
 layout_mode = 2
 focus_mode = 0
+mouse_filter = 0
 theme_override_font_sizes/font_size = 8
 text = "<-"
 
@@ -552,9 +558,33 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="HeaderSpacer" type="Control" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/HeaderRow"]
-custom_minimum_size = Vector2(38, 24)
+custom_minimum_size = Vector2(36, 22)
 layout_mode = 2
 mouse_filter = 2
+
+[node name="TabRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="GrimoireTabBtn" type="Button" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/TabRow"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 0
+theme_override_font_sizes/font_size = 8
+text = "GRIMOIRE"
+
+[node name="RecordsTabBtn" type="Button" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/TabRow"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+mouse_filter = 0
+theme_override_font_sizes/font_size = 8
+text = "RECORDS"
 
 [node name="Divider" type="HSeparator" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox"]
 layout_mode = 2
@@ -564,7 +594,7 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 alignment = 1
 
 [node name="TomeTitle" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
@@ -593,7 +623,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
 theme_override_font_sizes/font_size = 8
-text = "CONTROLS: TYPE + SPACE TO CAST"
+text = "SPELLS: THAW · MEND · GILD (+SPACE)"
 horizontal_alignment = 1
 
 [node name="ControlsLine2" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
@@ -601,7 +631,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
 theme_override_font_sizes/font_size = 8
-text = "RETURN: BACK + SPACE OR TAP <-"
+text = "CURSES: FROST · BABEL · THORN"
 horizontal_alignment = 1
 
 [node name="CreditsDivider" type="HSeparator" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
@@ -623,6 +653,27 @@ theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
 theme_override_font_sizes/font_size = 8
 text = "JACQUARD 12  &  SILKSCREEN"
 horizontal_alignment = 1
+
+[node name="RecordsBody" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="RecordsHeader" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/RecordsBody"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "TOP 10 LOCAL TRIALS (SCORE · WPM · IN)"
+horizontal_alignment = 1
+
+[node name="RecordsList" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/RecordsBody"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 2
 
 [node name="MasonryDividerTop" type="TextureRect" parent="SafeAreaMargin/TomeColumn"]
 texture_filter = 1
