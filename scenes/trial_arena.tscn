@@ -1,11 +1,19 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scripts/trial_arena.gd" id="1_trial_arena"]
 [ext_resource type="Script" path="res://scripts/woodcut_panel.gd" id="2_woodcut"]
 [ext_resource type="Script" path="res://scripts/beat_pulse_bar.gd" id="3_beat_bar"]
 [ext_resource type="FontFile" path="res://assets/fonts/Jacquard12-Regular.ttf" id="4_font_display"]
+[ext_resource type="Script" path="res://scripts/woodcut_meter.gd" id="5_meter"]
+[ext_resource type="Script" path="res://scripts/carved_block.gd" id="6_carved"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_spell"]
+content_margin_left = 4.0
+content_margin_top = 2.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 
 [node name="TrialArena" type="Control"]
 custom_minimum_size = Vector2(340, 260)
@@ -23,7 +31,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
 [node name="StatusPlaque" type="PanelContainer" parent="ArenaVBox"]
 layout_mode = 2
@@ -41,23 +49,23 @@ inner_rule_inset = 4
 [node name="StatusMargin" type="MarginContainer" parent="ArenaVBox/StatusPlaque"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
 
 [node name="StatusVBox" type="VBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
+theme_override_constants/separation = 3
 
 [node name="HeaderRow" type="HBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="ExitBtn" type="Button" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/HeaderRow"]
-custom_minimum_size = Vector2(30, 22)
+custom_minimum_size = Vector2(28, 22)
 layout_mode = 2
 focus_mode = 0
 mouse_filter = 0
@@ -70,12 +78,22 @@ size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
 theme_override_font_sizes/font_size = 8
-text = "TRIAL ARENA"
+text = "R1 · RIME IMP"
 horizontal_alignment = 1
 vertical_alignment = 1
+clip_text = true
+
+[node name="NextRoundBtn" type="Button" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/HeaderRow"]
+visible = false
+custom_minimum_size = Vector2(54, 22)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+theme_override_font_sizes/font_size = 8
+text = "NEXT ->"
 
 [node name="TimerLabel" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/HeaderRow"]
-custom_minimum_size = Vector2(68, 0)
+custom_minimum_size = Vector2(58, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
@@ -87,10 +105,10 @@ vertical_alignment = 1
 [node name="BodyRow" type="HBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 7
 
 [node name="ImpFrame" type="PanelContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow"]
-custom_minimum_size = Vector2(58, 50)
+custom_minimum_size = Vector2(68, 52)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
@@ -107,22 +125,21 @@ inner_rule_inset = 3
 [node name="ImpMargin" type="MarginContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/ImpFrame"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 5
+theme_override_constants/margin_left = 4
 theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 5
+theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
 
 [node name="ImpStage" type="Control" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/ImpFrame/ImpMargin"]
-custom_minimum_size = Vector2(48, 42)
+custom_minimum_size = Vector2(60, 44)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="ImpPortrait" type="TextureRect" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/ImpFrame/ImpMargin/ImpStage"]
 texture_filter = 1
 layout_mode = 0
-offset_top = 1.0
-offset_right = 48.0
-offset_bottom = 41.0
+offset_right = 60.0
+offset_bottom = 44.0
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
@@ -131,7 +148,7 @@ stretch_mode = 5
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="ScoreRow" type="HBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox"]
@@ -157,20 +174,60 @@ text = "x0"
 horizontal_alignment = 2
 vertical_alignment = 1
 
-[node name="SubMetricsRow" type="HBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox"]
+[node name="EnemyHpRow" type="HBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
 
-[node name="StatsLabel" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/SubMetricsRow"]
+[node name="EnemyTag" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/EnemyHpRow"]
+custom_minimum_size = Vector2(26, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
 theme_override_font_sizes/font_size = 8
-text = "0 WPM  100% ACC"
+text = "FOE"
 
-[node name="BeatTagLabel" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/SubMetricsRow"]
+[node name="EnemyHpBar" type="Control" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/EnemyHpRow"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_meter")
+segment_count = 4
+
+[node name="EnemyHpValue" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/EnemyHpRow"]
+custom_minimum_size = Vector2(46, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "2.20K"
+horizontal_alignment = 2
+
+[node name="FuseRow" type="HBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="FuseTag" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/FuseRow"]
+custom_minimum_size = Vector2(26, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "FUSE"
+
+[node name="AttackFuseBar" type="Control" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/FuseRow"]
+custom_minimum_size = Vector2(0, 6)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_meter")
+
+[node name="BeatTagLabel" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/FuseRow"]
+custom_minimum_size = Vector2(46, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
@@ -178,11 +235,121 @@ theme_override_font_sizes/font_size = 8
 text = "100 BPM"
 horizontal_alignment = 2
 
+[node name="VitalsRow" type="HBoxContainer" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="HpTag" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/VitalsRow"]
+custom_minimum_size = Vector2(18, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "HP"
+
+[node name="PlayerHpBar" type="Control" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/VitalsRow"]
+custom_minimum_size = Vector2(54, 8)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("5_meter")
+segment_count = 4
+
+[node name="PlayerHpValue" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/VitalsRow"]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "100"
+
+[node name="StatsLabel" type="Label" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox/BodyRow/MetricsVBox/VitalsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "0W 100%"
+horizontal_alignment = 2
+
 [node name="BeatPulseBar" type="Control" parent="ArenaVBox/StatusPlaque/StatusMargin/StatusVBox"]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 mouse_filter = 2
 script = ExtResource("3_beat_bar")
+
+[node name="SpellRow" type="HBoxContainer" parent="ArenaVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="SpellThaw" type="PanelContainer" parent="ArenaVBox/SpellRow"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_spell")
+script = ExtResource("6_carved")
+rim_color = Color(0.427451, 0.482353, 0.462745, 1)
+lip_color = Color(0.0980392, 0.121569, 0.113725, 1)
+rim_width = 1
+bottom_lip_height = 3
+show_corner_glint = false
+
+[node name="Label" type="Label" parent="ArenaVBox/SpellRow/SpellThaw"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "THAW · 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpellMend" type="PanelContainer" parent="ArenaVBox/SpellRow"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_spell")
+script = ExtResource("6_carved")
+rim_color = Color(0.427451, 0.482353, 0.462745, 1)
+lip_color = Color(0.0980392, 0.121569, 0.113725, 1)
+rim_width = 1
+bottom_lip_height = 3
+show_corner_glint = false
+
+[node name="Label" type="Label" parent="ArenaVBox/SpellRow/SpellMend"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "MEND · 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpellGild" type="PanelContainer" parent="ArenaVBox/SpellRow"]
+custom_minimum_size = Vector2(96, 26)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_spell")
+script = ExtResource("6_carved")
+rim_color = Color(0.427451, 0.482353, 0.462745, 1)
+lip_color = Color(0.0980392, 0.121569, 0.113725, 1)
+rim_width = 1
+bottom_lip_height = 3
+show_corner_glint = false
+
+[node name="Label" type="Label" parent="ArenaVBox/SpellRow/SpellGild"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "GILD · 0"
+horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="StickZone" type="PanelContainer" parent="ArenaVBox"]
 layout_mode = 2
@@ -202,14 +369,14 @@ inner_rule_inset = 4
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 8
+theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_bottom = 8
 
 [node name="StickVBox" type="VBoxContainer" parent="ArenaVBox/StickZone/StickMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 alignment = 1
 
 [node name="WordIndexLabel" type="Label" parent="ArenaVBox/StickZone/StickMargin/StickVBox"]
@@ -235,13 +402,13 @@ trough_mode = true
 [node name="TroughMargin" type="MarginContainer" parent="ArenaVBox/StickZone/StickMargin/StickVBox/ComposingTrough"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 7
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 7
-theme_override_constants/margin_bottom = 8
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 6
 
 [node name="WordBlockRow" type="HBoxContainer" parent="ArenaVBox/StickZone/StickMargin/StickVBox/ComposingTrough/TroughMargin"]
-custom_minimum_size = Vector2(0, 50)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 4
@@ -257,10 +424,10 @@ text = ""
 horizontal_alignment = 1
 
 [node name="CascadeBox" type="VBoxContainer" parent="ArenaVBox/StickZone/StickMargin/StickVBox"]
-custom_minimum_size = Vector2(0, 52)
+custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 3
+theme_override_constants/separation = 2
 alignment = 1
 
 [node name="CascadeFormulaLabel" type="Label" parent="ArenaVBox/StickZone/StickMargin/StickVBox/CascadeBox"]
@@ -340,7 +507,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
 theme_override_font_sizes/font_size = 8
-text = "SANDGLASS & BEAT CLOCK FROZEN"
+text = "AUTO-SAVED · SANDGLASS FROZEN"
 horizontal_alignment = 1
 
 [node name="PauseTypedLabel" type="Label" parent="PauseCard/PauseMargin/PauseVBox"]
@@ -406,15 +573,15 @@ fill_override_color = Color(0.0392157, 0.0509804, 0.0470588, 1)
 [node name="SummaryMargin" type="MarginContainer" parent="SummaryCard"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/margin_left = 14
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 14
-theme_override_constants/margin_bottom = 14
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
 
 [node name="SummaryVBox" type="VBoxContainer" parent="SummaryCard/SummaryMargin"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 alignment = 1
 
 [node name="SummaryTitle" type="Label" parent="SummaryCard/SummaryMargin/SummaryVBox"]
@@ -455,7 +622,7 @@ mouse_filter = 2
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 5
+theme_override_constants/v_separation = 4
 columns = 2
 
 [node name="WordsRow" type="HBoxContainer" parent="SummaryCard/SummaryMargin/SummaryVBox/StatsGrid"]
