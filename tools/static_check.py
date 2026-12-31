@@ -15,6 +15,7 @@ Exits non-zero if any hard error is found.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import sys
@@ -409,6 +410,79 @@ def check_onready_paths(
                     )
 
 
+WORDS_JSON_PATH: Path = ROOT / "data" / "words.json"
+WORD_BUCKET_RULES: Dict[str, Tuple[int, int]] = {
+    "short_3_4": (3, 4),
+    "mid_5": (5, 5),
+    "long_6_7": (6, 7),
+    "rare_rune": (3, 7),
+}
+RARE_RUNE_CHARS: Set[str] = {"Q", "X", "Z", "J", "K"}
+UPPER_ASCII_RE: re.Pattern[str] = re.compile(r"^[A-Z]+$")
+
+
+def check_words_json(report: Report) -> int:
+    if not WORDS_JSON_PATH.exists():
+        report.error(WORDS_JSON_PATH, None, "Missing data/words.json")
+        return 0
+    try:
+        data = json.loads(WORDS_JSON_PATH.read_text(encoding="utf-8"))
+    except json.JSONDecodeError as exc:
+        report.error(WORDS_JSON_PATH, exc.lineno, f"Invalid JSON: {exc.msg}")
+        return 0
+
+    if not isinstance(data, dict):
+        report.error(WORDS_JSON_PATH, None, "Root JSON value must be an object mapping bucket keys to word arrays")
+        return 0
+
+    expected_keys = set(WORD_BUCKET_RULES.keys())
+    actual_keys = set(data.keys())
+    if actual_keys != expected_keys:
+        missing = sorted(expected_keys - actual_keys)
+        extra = sorted(actual_keys - expected_keys)
+        if missing:
+            report.error(WORDS_JSON_PATH, None, f"Missing word bucket(s): {', '.join(missing)}")
+        if extra:
+            report.error(WORDS_JSON_PATH, None, f"Unexpected word bucket(s): {', '.join(extra)}")
+
+    seen_words: Dict[str, str] = {}
+    total_words = 0
+    for bucket, (min_len, max_len) in WORD_BUCKET_RULES.items():
+        raw_list = data.get(bucket)
+        if not isinstance(raw_list, list) or not raw_list:
+            report.error(WORDS_JSON_PATH, None, f"Bucket '{bucket}' must be a non-empty list of strings")
+            continue
+        for idx, item in enumerate(raw_list):
+            if not isinstance(item, str):
+                report.error(WORDS_JSON_PATH, None, f"Bucket '{bucket}'[{idx}] is not a string")
+                continue
+            if not UPPER_ASCII_RE.match(item):
+                report.error(WORDS_JSON_PATH, None, f"Word '{item}' in '{bucket}' must be strictly uppercase ASCII A-Z")
+            if not (min_len <= len(item) <= max_len):
+                report.error(
+                    WORDS_JSON_PATH,
+                    None,
+                    f"Word '{item}' in '{bucket}' has length {len(item)} (expected {min_len}..{max_len})",
+                )
+            if bucket == "rare_rune" and not any(ch in RARE_RUNE_CHARS for ch in item):
+                report.error(
+                    WORDS_JSON_PATH,
+                    None,
+                    f"Word '{item}' in 'rare_rune' must contain at least one of Q, X, Z, J, K",
+                )
+            if item in seen_words:
+                report.error(
+                    WORDS_JSON_PATH,
+                    None,
+                    f"Duplicate word '{item}' in '{bucket}' (already in '{seen_words[item]}')",
+                )
+            else:
+                seen_words[item] = bucket
+            total_words += 1
+
+    return total_words
+
+
 def main() -> int:
     report = Report()
     gd_files, tscn_files, tres_files, godot_files = iter_project_files()
@@ -451,10 +525,12 @@ def main() -> int:
         check_gd_risky_patterns(p, lines, report)
 
     check_onready_paths(gd_files, scene_node_map, script_scene_links, report)
+    word_count = check_words_json(report)
 
     total_files = len(gd_files) + len(tscn_files) + len(tres_files) + len(godot_files)
     print(f"Typecast static check scanned {total_files} file(s): "
-          f"{len(gd_files)} .gd, {len(tscn_files)} .tscn, {len(tres_files)} .tres, {len(godot_files)} project.godot")
+          f"{len(gd_files)} .gd, {len(tscn_files)} .tscn, {len(tres_files)} .tres, {len(godot_files)} project.godot"
+          f" (+ data/words.json: {word_count} word(s))")
 
     if report.warnings:
         print("\nWarnings:")

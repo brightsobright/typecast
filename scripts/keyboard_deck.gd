@@ -50,6 +50,11 @@ var _spark_pool: Array[CPUParticles2D] = []
 var _next_spark_idx: int = 0
 
 var _highlighted_keys: Dictionary = {}
+var _frozen_keys: Dictionary = {}
+var _reject_tweens: Dictionary = {}
+var _leap_tweens: Dictionary = {}
+var _space_hint_active: bool = false
+var _last_input_type: String = "TOUCH" if OS.has_feature("mobile") else "KB"
 var _pulse_time: float = 0.0
 
 var _input_enabled: bool = true
@@ -68,7 +73,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _highlighted_keys.is_empty():
+	if _highlighted_keys.is_empty() and not _space_hint_active:
 		set_process(false)
 		return
 	_pulse_time += delta
@@ -79,6 +84,10 @@ func _process(delta: float) -> void:
 			var block: CarvedBlock = _key_blocks[slot_id] as CarvedBlock
 			if block != null:
 				block.pulse_glow = wave
+	if _space_hint_active and not _highlighted_keys.has("SPACE") and _key_blocks.has("SPACE"):
+		var space_block: CarvedBlock = _key_blocks["SPACE"] as CarvedBlock
+		if space_block != null:
+			space_block.pulse_glow = 0.5 + 0.5 * sin(_pulse_time * 7.8)
 
 
 func set_input_enabled(enabled: bool) -> void:
@@ -91,6 +100,154 @@ func set_haptics_enabled(enabled: bool) -> void:
 	_haptics_enabled = enabled
 
 
+func get_last_input_type() -> String:
+	return _last_input_type
+
+
+func set_frozen_key(key_id: String, layers: int) -> void:
+	var upper: String = key_id.to_upper()
+	if upper.length() != 1 or not ALPHABET.contains(upper):
+		return
+	if not _key_blocks.has(upper):
+		return
+	var clamped: int = clampi(layers, 0, 3)
+	var block: CarvedBlock = _key_blocks[upper] as CarvedBlock
+	if block == null:
+		return
+	if clamped <= 0:
+		_frozen_keys.erase(upper)
+		block.frost_layers = 0
+	else:
+		_frozen_keys[upper] = clamped
+		block.frost_layers = clamped
+		block.press_drop_px = 0.0
+	block.queue_redraw()
+
+
+func get_frozen_layers(key_id: String) -> int:
+	var upper: String = key_id.to_upper()
+	return int(_frozen_keys.get(upper, 0))
+
+
+func clear_all_frozen_keys() -> void:
+	_frozen_keys.clear()
+
+	for slot_key in _key_blocks.keys():
+		var slot_id: String = str(slot_key)
+		_kill_tween_in(_reject_tweens, slot_id)
+		_kill_tween_in(_leap_tweens, slot_id)
+		var block: CarvedBlock = _key_blocks[slot_id] as CarvedBlock
+		if block != null:
+			block.frost_layers = 0
+			block.jitter_x_px = 0.0
+			block.leap_y_px = 0.0
+			block.queue_redraw()
+
+	pulse_space_hint(false)
+
+
+func play_frozen_reject(key_id: String) -> void:
+	var upper: String = key_id.to_upper()
+	if not _key_blocks.has(upper):
+		return
+	var block: CarvedBlock = _key_blocks[upper] as CarvedBlock
+	if block == null:
+		return
+	_kill_tween_in(_drop_tweens, upper)
+	_kill_tween_in(_reject_tweens, upper)
+	_kill_tween_in(_flash_tweens, upper)
+	block.press_drop_px = 0.0
+	block.rim_flash = 0.55
+
+	var rattle_tw: Tween = create_tween()
+	rattle_tw.tween_property(block, "jitter_x_px", -2.5, 0.022)
+	rattle_tw.tween_property(block, "jitter_x_px", 2.5, 0.026)
+	rattle_tw.tween_property(block, "jitter_x_px", -1.5, 0.024)
+	rattle_tw.tween_property(block, "jitter_x_px", 1.0, 0.024)
+	rattle_tw.tween_property(block, "jitter_x_px", 0.0, 0.024)
+	_reject_tweens[upper] = rattle_tw
+
+	var flash_tw: Tween = create_tween()
+	flash_tw.tween_property(block, "rim_flash", 0.0, 0.14).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_flash_tweens[upper] = flash_tw
+
+
+func play_frost_crack(key_id: String, remaining_layers: int, is_shatter: bool) -> void:
+	var upper: String = key_id.to_upper()
+	if not _key_blocks.has(upper):
+		return
+	var block: CarvedBlock = _key_blocks[upper] as CarvedBlock
+	if block == null:
+		return
+
+	set_frozen_key(upper, 0 if is_shatter else remaining_layers)
+	_kill_tween_in(_reject_tweens, upper)
+	_kill_tween_in(_flash_tweens, upper)
+	block.rim_flash = 1.0
+
+	var recoil_tw: Tween = create_tween()
+	if is_shatter:
+		_kill_tween_in(_leap_tweens, upper)
+		recoil_tw.tween_property(block, "jitter_x_px", -3.0, 0.020)
+		recoil_tw.tween_property(block, "jitter_x_px", 3.0, 0.025)
+		recoil_tw.tween_property(block, "jitter_x_px", 0.0, 0.035)
+		_reject_tweens[upper] = recoil_tw
+		var pop_tw: Tween = create_tween()
+		pop_tw.tween_property(block, "leap_y_px", -5.0, 0.045).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		pop_tw.tween_property(block, "leap_y_px", 0.0, 0.11).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_leap_tweens[upper] = pop_tw
+	else:
+		recoil_tw.tween_property(block, "jitter_x_px", -2.0, 0.020)
+		recoil_tw.tween_property(block, "jitter_x_px", 2.0, 0.024)
+		recoil_tw.tween_property(block, "jitter_x_px", 0.0, 0.030)
+		_reject_tweens[upper] = recoil_tw
+
+	var flash_tw: Tween = create_tween()
+	flash_tw.tween_property(block, "rim_flash", 0.0, 0.18 if is_shatter else 0.13).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_flash_tweens[upper] = flash_tw
+
+	if not _spark_pool.is_empty():
+		var deck_inv: Transform2D = get_global_transform().affine_inverse()
+		var rect: Rect2 = _get_block_local_rect(block, deck_inv)
+		_fire_spark_at(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 4.0), is_shatter)
+		if is_shatter:
+			_fire_spark_at(Vector2(rect.position.x + rect.size.x * 0.3, rect.position.y + 8.0), true)
+
+
+func pulse_space_hint(active: bool) -> void:
+	_space_hint_active = active
+	if active:
+		_apply_highlight_visual("SPACE", true)
+		set_process(true)
+	else:
+		if not _highlighted_keys.has("SPACE"):
+			_apply_highlight_visual("SPACE", false)
+		if _highlighted_keys.is_empty():
+			_pulse_time = 0.0
+			set_process(false)
+
+
+func play_key_leap(key_id: String) -> void:
+	var upper: String = key_id.to_upper()
+	if not _key_blocks.has(upper):
+		return
+	var block: CarvedBlock = _key_blocks[upper] as CarvedBlock
+	if block == null:
+		return
+	_kill_tween_in(_leap_tweens, upper)
+	_kill_tween_in(_flash_tweens, upper)
+	block.rim_flash = 0.85
+
+	var leap_tw: Tween = create_tween()
+	leap_tw.tween_property(block, "leap_y_px", -6.0, 0.055).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	leap_tw.tween_property(block, "leap_y_px", 0.0, 0.13).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_leap_tweens[upper] = leap_tw
+
+	var flash_tw: Tween = create_tween()
+	flash_tw.tween_property(block, "rim_flash", 0.0, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_flash_tweens[upper] = flash_tw
+
+
 func set_highlighted_keys(keys: Array[String]) -> void:
 	var next_map: Dictionary = {}
 	for k in keys:
@@ -101,15 +258,17 @@ func set_highlighted_keys(keys: Array[String]) -> void:
 	# Restore previously highlighted keys that are no longer active.
 	for old_key in _highlighted_keys.keys():
 		var old_id: String = str(old_key)
-		if not next_map.has(old_id):
+		if not next_map.has(old_id) and not (old_id == "SPACE" and _space_hint_active):
 			_apply_highlight_visual(old_id, false)
 
 	_highlighted_keys = next_map
 	for new_key in _highlighted_keys.keys():
 		var new_id: String = str(new_key)
 		_apply_highlight_visual(new_id, true)
+	if _space_hint_active:
+		_apply_highlight_visual("SPACE", true)
 
-	if _highlighted_keys.is_empty():
+	if _highlighted_keys.is_empty() and not _space_hint_active:
 		_pulse_time = 0.0
 		set_process(false)
 	else:
@@ -137,6 +296,11 @@ func press_key_slot(slot_id: String) -> void:
 	if block == null:
 		return
 
+	if get_frozen_layers(slot_id) > 0:
+		_trigger_haptic(false)
+		key_pressed.emit(slot_id)
+		return
+
 	_kill_tween_in(_drop_tweens, slot_id)
 	_kill_tween_in(_flash_tweens, slot_id)
 	_kill_tween_in(_neighbor_tweens, slot_id)
@@ -157,6 +321,8 @@ func press_key_slot(slot_id: String) -> void:
 func release_key_slot(slot_id: String) -> void:
 	if not _key_blocks.has(slot_id):
 		return
+	if get_frozen_layers(slot_id) > 0:
+		return
 	var block: CarvedBlock = _key_blocks[slot_id] as CarvedBlock
 	if block == null:
 		return
@@ -173,6 +339,7 @@ func _gui_input(event: InputEvent) -> void:
 		if touch.pressed:
 			if not _input_enabled:
 				return
+			_last_input_type = "TOUCH"
 			var slot_id: String = _hit_test_slot(touch.position)
 			if slot_id != "":
 				if _touch_slots.has(touch.index):
@@ -238,6 +405,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	if ke.pressed:
 		if ke.echo or not _input_enabled or not is_visible_in_tree():
 			return
+		_last_input_type = "KB"
 		if not _kb_slots.has(ke.keycode):
 			_kb_slots[ke.keycode] = slot_id
 			_begin_hold(slot_id)
@@ -367,10 +535,17 @@ func _emit_sparks_for_slot(slot_id: String, block: CarvedBlock) -> void:
 		_fire_spark_at(Vector2(rect.position.x + rect.size.x * 0.5, rect.position.y + 3.0))
 
 
-func _fire_spark_at(local_pos: Vector2) -> void:
+func _fire_spark_at(local_pos: Vector2, is_shatter_burst: bool = false) -> void:
 	var burst: CPUParticles2D = _spark_pool[_next_spark_idx]
 	_next_spark_idx = (_next_spark_idx + 1) % _spark_pool.size()
 	burst.position = local_pos
+	burst.amount = 10 if is_shatter_burst else 6
+	burst.lifetime = 0.34 if is_shatter_burst else 0.26
+	burst.spread = 115.0 if is_shatter_burst else 68.0
+	burst.initial_velocity_min = 68.0 if is_shatter_burst else 42.0
+	burst.initial_velocity_max = 148.0 if is_shatter_burst else 95.0
+	burst.scale_amount_min = 1.5 if is_shatter_burst else 1.0
+	burst.scale_amount_max = 3.0 if is_shatter_burst else 2.0
 	burst.emitting = false
 	burst.restart()
 	burst.emitting = true
