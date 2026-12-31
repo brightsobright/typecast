@@ -562,6 +562,10 @@ func _handle_active_letter(letter: String) -> void:
 			_word_domino_bonus_ink += nb_ink
 			_keyboard_deck.play_ripple_neighbors(letter)
 
+		# Tethered Twin: instant visual leap on the linked rare rune keycap when vowel is typed.
+		if _run_state.has_upgrade("tethered_twin") and _run_state.tether_pairs.has(letter):
+			_keyboard_deck.play_key_leap(str(_run_state.tether_pairs[letter]))
+
 		_slam_slot(matched_idx)
 		_refresh_word_slots()
 		_refresh_hud()
@@ -610,6 +614,7 @@ func _handle_active_backspace() -> void:
 	if (
 		_run_state.has_upgrade("blotting_stone")
 		and not _word_blot_used
+		and _cursor_index < _current_word.length()
 		and _blotted_slot_idx != (_cursor_index - 1)
 	):
 		_word_blot_used = true
@@ -1123,7 +1128,7 @@ func _load_next_word() -> void:
 
 	_current_word = _pick_next_word()
 	_last_word = _current_word
-	word_index_label.text = "WORD %02d" % _word_number
+	_refresh_word_index_label()
 
 	_spawn_round_curses()
 	_rebuild_word_slots()
@@ -1535,6 +1540,7 @@ func _refresh_spell_chips() -> void:
 			lbl.text = "%s · %d" % [sp, charges]
 			lbl.add_theme_color_override("font_color", PaletteManager.relic_color(_current_round) if (ready and _current_round >= 3) else (PaletteManager.BONE if ready else PaletteManager.BEVEL))
 		chip.queue_redraw()
+	_refresh_word_index_label()
 
 
 func _on_spell_chip_gui_input(event: InputEvent, spell_id: String) -> void:
@@ -1691,7 +1697,25 @@ func _refresh_hud() -> void:
 	var wpm: int = int(round((float(_run_state.correct_keys) / 5.0) / elapsed_min)) if _run_state.elapsed_sec > 0.25 else 0
 	var acc: int = _compute_accuracy_pct()
 	stats_label.text = "%dW %d%%" % [wpm, acc]
+	_refresh_word_index_label()
 	_refresh_meters()
+
+
+func _refresh_word_index_label() -> void:
+	if _run_state == null:
+		word_index_label.text = "WORD %02d" % _word_number
+		return
+	var text_val: String = "WORD %02d · CHG %d/%d" % [
+		_word_number,
+		_run_state.spell_charge_progress,
+		SpellSystem.CHARGE_THRESHOLD,
+	]
+	if _run_state.gild_words_left > 0:
+		text_val += " · GILD (%d)" % _run_state.gild_words_left
+		word_index_label.add_theme_color_override("font_color", PaletteManager.relic_color(_current_round))
+	else:
+		word_index_label.add_theme_color_override("font_color", PaletteManager.BEVEL)
+	word_index_label.text = text_val
 
 
 func _refresh_meters() -> void:
@@ -1719,6 +1743,12 @@ func _update_timer_label() -> void:
 	var mins: int = int(secs_total / 60)
 	var secs: int = secs_total % 60
 	timer_label.text = "%02d:%02d" % [mins, secs]
+	if _overkill:
+		timer_label.add_theme_color_override("font_color", PaletteManager.relic_color(_current_round))
+	elif _time_remaining <= 10.0:
+		timer_label.add_theme_color_override("font_color", PaletteManager.danger_color(_current_round))
+	else:
+		timer_label.add_theme_color_override("font_color", PaletteManager.BONE)
 
 
 func _compute_accuracy_pct() -> int:

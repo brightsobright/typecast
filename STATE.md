@@ -1,37 +1,34 @@
 # STATE.md — Typecast
 
 **Last Updated:** 2026-12-31
-**Active Milestone:** Milestone 1 ("Showstopper Slice") — PR #3 playable 90s Trial Arena complete (pending Oppo A60 Day-1 Toy gate playtest)
+**Active Milestone:** Milestone 2 ("Full Offline v1.0 Loop") — Complete on branch `feat/m2-offline-v1-loop` (pending Oppo A60 & PC playtest + PR review)
 
 ## Completed
 - GitHub repo created (with README), `.gitignore`, `docs/GDD.md`, `AGENTS.md`, and `STATE.md` committed to `main`.
 - Termux, Git, GitHub CLI (`brightsobright`), and repo clone set up at `~/storage/shared/Documents/typecast`.
 - Starter `project.godot` created and imported into Godot `4.8.stable` (`360x640`, `Portrait`, `viewport`/`expand`, `Nearest`, `import/use_multiple_threads=false`, `gl_compatibility`).
-- Repo linked in Google Antigravity.
-- **Milestone 1 — PR #1 (merged):**
-  - Folder layout created (`scenes/`, `scripts/`, `theme/`, `data/.gitkeep`, `tools/`).
-  - Python 3 stdlib static verification script added (`tools/static_check.py`).
-  - Initial cold-stark woodcut Theme (`theme/typecast_theme.tres`), `scripts/woodcut_panel.gd`, carved 3-zone boot screen (`scenes/main.tscn` + `scripts/main.gd`), and `run/main_scene="res://scenes/main.tscn"`.
-- Pixel fonts added to `assets/fonts/` (`Jacquard12-Regular.ttf`, `Silkscreen-Regular.ttf`, OFL licenses, crisp `.import` files).
-- **Milestone 1 — PR #1.5 (merged — 1-Bit Woodcut Visual Overhaul):**
-  - Wired real pixel fonts into `theme/typecast_theme.tres` (`Silkscreen-Regular.ttf` default size `8`, `Jacquard12-Regular.ttf` `DisplayTitle` variation size `36`) and heavy 0px-radius carved woodcut slabs strictly in the Round 1 cold-stark palette.
-  - Added deterministic procedural 1-bit texture generator `scripts/woodcut_art.gd` (`Image` + `ImageTexture`, `Nearest`), upgraded `scripts/woodcut_panel.gd`, and added `scripts/carved_block.gd`.
-- **Milestone 1 — PR #2 (merged — Tactile Keyboard Deck & Live Menu):**
-  - Polished `KeyboardDeck` spacing (`TrayRow1` keys `28x39`, `SPACE` `216x44`, composing-stick blocks `36x40`, menu badges `min 60x30`).
-  - Added `scripts/settings_store.gd` (`user://settings.cfg`), `scripts/sound_forge.gd` (pre-baked 16-bit mono PCM WAV pool), `scripts/woodcut_slider.gd`, `scenes/keyboard_deck.tscn`, `scripts/keyboard_deck.gd`, and live diegetic main menu (`PLAY`, `LOAD`, `DIAL`, `TOME`, `QUIT`).
-- **Milestone 1 — PR #3 (pending Oppo A60 Day-1 Toy gate playtest):**
-  - **Curated offline word pool (`data/words.json`):** `144` unique ASCII-only uppercase medieval fantasy / letterpress words across `short_3_4` (`40`), `mid_5` (`40`), `long_6_7` (`36`), and `rare_rune` (`28`), with fallback arrays in GDScript.
-  - **Procedural 1-bit Rime Imp bust (`scripts/woodcut_art.gd`):** Deterministic `48x40` nearest-neighbor gargoyle portrait (`create_rime_imp_bust`, normal & inverted hit-flash variants) strictly in Round 1 colors.
-  - **New pre-baked audio (`scripts/sound_forge.gd`):** Expanded voice pool to `10` and added `ice_clink`, `ice_crack`, `ice_shatter`, `beat_tick`, `cascade_ping`, `typo_scrape`, and `round_end` (`AudioStreamWAV`, 16-bit signed mono PCM).
-  - **Deterministic scoring engine (`scripts/score_engine.gd`):** `word_score = (letter_ink + flat_ink) * (combo + cadence) * mult` with integer math, `HIGH RUNE x2`, shatter/on-beat bonuses, `format_compact`, and `format_commas`.
-  - **Frostbite keycap visuals & hooks (`scripts/carved_block.gd`, `scripts/keyboard_deck.gd`):** Inverted icy `#DCE6E0` rim, diagonal pixel fractures, `1`–`3` top-right crack-pip notches, hollow frame mode, horizontal rattle jitter, vertical leap pop, `CPUParticles2D` ice shard bursts, `pulse_space_hint`, `play_key_leap`, and `get_last_input_type()`.
-  - **Playable 90-second Trial Arena (`scripts/beat_pulse_bar.gd`, `scenes/trial_arena.tscn`, `scripts/trial_arena.gd`):** Top status plaque (`01:30` sandglass, Rime Imp bob/recoil/flash, score/streak/WPM/ACC, `<-` exit, `100 BPM` `BeatPulseBar`), `7`-slot composing stick trough (`40x44` blocks, `4` px gap, `334` px total inside `340` px column), non-blocking Balatro-style score cascade, Frostbite spawn curve (Word 3 guaranteed 2-layer ice), pause interrupt safety (`PAUSED` card with `RESUME`/`GO`/`<- TITLE`), and 90s finish summary with `user://local_best.cfg` PB persistence and `0.45` s grace before `PLAY`/`BACK`/`RETRY`/`TITLE`.
-  - **Main menu handoff (`scenes/main.tscn`, `scripts/main.gd`):** Replaced `ArenaStubPanel` with `TrialArena`, gated `KeyboardDeck.key_pressed` exclusively between menu and arena, wired `NOTIFICATION_APPLICATION_PAUSED` / `FOCUS_OUT` / `WM_GO_BACK_REQUEST` / `KEY_ESCAPE`.
-  - **Static verification (`tools/static_check.py`):** Added `data/words.json` schema, bucket length, uppercase ASCII, rare-rune, and global uniqueness validation.
+- **Milestone 1 (merged to `main`):**
+  - **PR #1:** Folder layout, `tools/static_check.py`, initial cold-stark Theme, carved boot screen.
+  - **PR #1.5:** Wired `Jacquard12-Regular.ttf` and `Silkscreen-Regular.ttf`, `scripts/woodcut_art.gd`, `scripts/woodcut_panel.gd`, `scripts/carved_block.gd`.
+  - **PR #2:** Reusable `KeyboardDeck`, `scripts/settings_store.gd`, `scripts/sound_forge.gd`, `scripts/woodcut_slider.gd`, live diegetic menu (`PLAY`, `LOAD`, `DIAL`, `TOME`, `QUIT`).
+  - **PR #3:** Curated `data/words.json`, `Rime Imp` bust, `ScoreEngine`, `Frostbite` shatter, `BeatPulseBar`, playable 90s `TrialArena`.
+- **Milestone 2 — Full Offline v1.0 Loop (`feat/m2-offline-v1-loop`, 6 staged commits):**
+  - **Stage 1 (`044e718`):** Upgraded `tools/static_check.py` (risky `:=` checks for `JSON.parse_string`/`load`/`instantiate`, `project.godot` invariant check, bare private-method call check, `boss_8_9` rule); fixed `_apply_child_drop_offset` typo in `scripts/carved_block.gd`; expanded `data/words.json` to `200` unique medieval/woodcut words across 5 buckets (`short_3_4`: 46, `mid_5`: 48, `long_6_7`: 44, `rare_rune`: 34, `boss_8_9`: 28); added `scripts/palette_manager.gd`, `scripts/run_state.gd` (3 isolated RNG streams + decimal-String 64-bit JSON save/load at `user://save_run.json`), and `scripts/records_store.gd` (Top 10 telemetry at `user://records.json` with legacy `user://local_best.cfg` migration).
+  - **Stage 2 (`6e2454e`):** Added `scripts/upgrade_catalog.gd` (exact 8 locked v1.0 upgrades: *Siege Mallet*, *Hoarfrost Spill*, *Domino Stamp*, *Blotting Stone*, *Tethered Twin*, *Oath Key*, *Babel's Favor*, *Spill the Ink*); upgraded `scripts/score_engine.gd` to fixed-point `mult_x100` integer math with overflow guards; expanded `scripts/woodcut_art.gd` with `Baffle Jester` (`48x40`), `Warden of Wax` (`48x40`), `Arch-Lector of Babel` (`60x44`), and `create_enemy_bust`; expanded `scripts/sound_forge.gd` voice pool to `12` with 8 new pre-baked 16-bit mono PCM WAV SFX (`beat_streak_layer`, `spell_cast`, `babel_horn`, `thorn_sting`, `enemy_hit`, `forge_anvil`, `victory_chord`, `defeat_toll`).
+  - **Stage 3 (`cb572b5`):** Upgraded `scripts/carved_block.gd` (`palette_round`, `thorn_active`, `thorn_flash`, `brand_active`, `blotted_mode`, `gild_active`, `spell_ghost_mode`) and `scripts/keyboard_deck.gd` (positional 26-key `Babel` scramble separated by `slot_id` vs logical letter, max 1 curse/keycap, `Forbidden Thorn`, `Key Brands` corner dots, neighbor ripple wave, `reset_all_visuals()`).
+  - **Stage 4 (`348a538`):** Added reusable 1-bit `scripts/woodcut_meter.gd` and untimed `scenes/forge_screen.tscn` + `scripts/forge_screen.gd` (single-tap card selection, desktop `1`/`2`/`3` keys, `+20 HP` heal on entry, persistent offers for `LOAD` fidelity, `<-` and `BACK + SPACE` exit).
+  - **Stage 5 (`083d2ab`):** Added `scripts/spell_system.gd` (`THAW`, `MEND`, `GILD`, anti-collision, Word-Boundary Smart Branching); upgraded `scenes/trial_arena.tscn` and `scripts/trial_arena.gd` with full `3×90s + 120s Boss` loop, dual pressure (`Enemy HP` quota + `Attack Fuse` + `100 HP` Vitality), `Overkill Time` + `NEXT ->` button, 3 curses under global/keycap caps (Sattolo 26-key `Babel`, `Frostbite`, `Forbidden Thorn`), all 8 upgrades, palette evolution, dynamic `8–9` letter slot sizing, spell charge readout, `Pause`/`Resume` Babel safety, and `RecordsStore` end telemetry.
+  - **Stage 6 (this commit):** Integrated `ForgeScreen` into `scenes/main.tscn` & `scripts/main.gd`, added `GRIMOIRE`/`RECORDS` tabs in `TomePanel`, live `LOAD`/resume badge & handler (`FORGE` and mid-round `ROUND`), strict single-consumer `_route_deck_input_to()`, per-round `DustMotes`/`CandleVignette` palette evolution, `active_run_state` sync after `RETRY`, `Blotting Stone` end-of-word guard, `Tethered Twin` key leap, spell charge/GILD HUD line, and Overkill/urgent timer coloring.
 
-## Next Step (Milestone 2)
-- Build **Milestone 2 ("Full Offline v1.0 Loop")**: `3× 90s + 2:00 Boss` loop, HP/attack fuse, Overkill Time, Forge upgrade break screen, 3 spells (`THAW`/`MEND`/`GILD`) with Smart Branching, seeded `Babel` 26-key scramble, `Forbidden Thorn`, 8 upgrades, palette evolution (Crimson Wax / Relic Gold), `LOAD` save/resume (`user://save_run.json`), and local Top 10 + telemetry.
+## Verification
+- `python3 tools/static_check.py`: **24 file(s)** scanned (`18 .gd`, `4 .tscn`, `1 .tres`, `1 project.godot`, `data/words.json`: `200` word(s)) — **0 error(s), 0 warning(s), RESULT: PASS**.
+- Deep M2 scratch audit verified: untouched `assets/fonts/` and `project.godot`, zero `.godot/`/`.nomedia` tracked, safe `mouse_filter` on passive nodes, all 8 upgrades / 3 spells / 3 curses / v1.0 scope lock intact, cross-scene signals match declarations, 64-bit decimal-string JSON encoding verified, 17 unique `class_name` declarations.
+- Font glyph cmap check confirmed `·`, `—`, and `×` exist in both `Jacquard12-Regular.ttf` and `Silkscreen-Regular.ttf` (zero missing glyphs in UI strings).
+
+## Next Step (Milestone 3 — After Playtest & PR Merge)
+- Playtest Milestone 2 end-to-end on Oppo A60 (touch rollover, `Babel` positional clarity, `Forbidden Thorn` readability, `ForgeScreen` tap ergonomics, `LOAD` save/resume across app pause/relaunch, `TOME` Top 10 Records, `60x44` Boss bust fit, `8–9` char words inside composing trough, audio mix).
+- Confirm PC desktop keyboard/mouse playtest (positional `Babel` key mapping, `1`/`2`/`3` Forge keys, `Escape` pause/back, `16:9` desk framing).
+- Begin **Milestone 3 ("Competition & Release Prep")** only after v1.0 offline loop feels great: `Novice`/`Scribe`/`Iron` modes, Daily Seed, PB Ghost Caret, optional Talo online boards, desktop framing polish, exports.
 
 ## Known Issues / Notes
-- PR #3 awaits Oppo A60 Day-1 Toy gate playtest (touch rollover, `Frostbite` shatter readability, 100 BPM `SPACE` beat feel, audio mix, and `7`-letter composing-stick fit) plus PC keyboard/mouse check.
-- Confirm Round 1 cold-stark visual alignment across `StatusPlaque`, `BeatPulseBar`, `ComposingTrough`, `PauseCard`, and `SummaryCard` on portrait ~20:9 displays.
+- `tools/static_check.py` is run without headless Godot inside Antigravity; verify script parsing, layout heights, and runtime feel in Godot `4.8.stable` on Oppo A60 / PC during PR review.

@@ -63,7 +63,7 @@ func open_forge(state: RunState, healed_amount: int) -> void:
 	forge_frame.inner_rule_color = PaletteManager.frame_inner_color(next_round)
 	forge_frame.queue_redraw()
 
-	header_title.text = "FORGE · R%d CLEAR" % cleared_round
+	header_title.text = "THE FORGE"
 	header_title.add_theme_color_override("font_color", PaletteManager.BONE)
 	next_badge.text = "NEXT: BOSS" if next_round >= 4 else ("NEXT: R%d" % next_round)
 	next_badge.add_theme_color_override("font_color", accent_col)
@@ -89,21 +89,21 @@ func open_forge(state: RunState, healed_amount: int) -> void:
 	state.save_to_disk()
 
 	_offers = state.forge_offers
-	_render_cards(next_round)
+	_render_cards(next_round, cleared_round)
 	footer_hint.text = "AUTO-SAVED · TAP CARD OR BACK + SPACE"
 
 
-func _render_cards(next_round: int) -> void:
+func _render_cards(next_round: int, cleared_round: int) -> void:
 	var accent_col: Color = PaletteManager.relic_color(next_round)
 	if _offers.is_empty():
 		cards_vbox.visible = false
 		fallback_continue_btn.visible = true
-		prompt_label.text = "ALL DECREES FORGED — CONTINUE"
+		prompt_label.text = "ROUND %d CLEARED · ALL FORGED" % cleared_round
 		return
 
 	cards_vbox.visible = true
 	fallback_continue_btn.visible = false
-	prompt_label.text = "TAP AN UPGRADE TO FORGE"
+	prompt_label.text = "ROUND %d CLEARED · TAP AN UPGRADE" % cleared_round
 
 	for idx in range(_cards.size()):
 		var card: CarvedBlock = _cards[idx]
