@@ -1,0 +1,292 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/forge_screen.gd" id="1_forge_script"]
+[ext_resource type="Script" path="res://scripts/woodcut_panel.gd" id="2_woodcut"]
+[ext_resource type="Script" path="res://scripts/carved_block.gd" id="3_carved"]
+[ext_resource type="FontFile" path="res://assets/fonts/Jacquard12-Regular.ttf" id="4_font_display"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_card"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 10.0
+
+[node name="ForgeScreen" type="Control"]
+custom_minimum_size = Vector2(340, 320)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("1_forge_script")
+
+[node name="ForgeFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+script = ExtResource("2_woodcut")
+show_rivets = true
+show_hatching = true
+show_corner_brackets = true
+show_notched_corners = true
+recessed = true
+bottom_drop_height = 3
+inner_rule_inset = 4
+
+[node name="ForgeMargin" type="MarginContainer" parent="ForgeFrame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="ForgeVBox" type="VBoxContainer" parent="ForgeFrame/ForgeMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="HeaderRow" type="HBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="BackBtn" type="Button" parent="ForgeFrame/ForgeMargin/ForgeVBox/HeaderRow"]
+custom_minimum_size = Vector2(32, 22)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 0
+theme_override_font_sizes/font_size = 8
+text = "<-"
+
+[node name="HeaderTitle" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_type_variation = &"DisplayTitle"
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_colors/font_shadow_color = Color(0.0980392, 0.121569, 0.113725, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("4_font_display")
+theme_override_font_sizes/font_size = 24
+text = "THE FORGE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NextBadge" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/HeaderRow"]
+custom_minimum_size = Vector2(56, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "NEXT: R2"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="StatsRow" type="HBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HpLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/StatsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "HP 100/100"
+
+[node name="ScoreLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/StatsRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "SCORE 0"
+horizontal_alignment = 2
+
+[node name="OwnedLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "FORGED: NONE"
+autowrap_mode = 2
+
+[node name="Divider" type="HSeparator" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="PromptLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "CHOOSE ONE UPGRADE TO FORGE"
+horizontal_alignment = 1
+
+[node name="CardsVBox" type="VBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="Card0" type="PanelContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card")
+script = ExtResource("3_carved")
+rim_width = 2
+bottom_lip_height = 4
+accent_highlight = true
+
+[node name="VBox" type="VBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="TopRow" type="HBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card0/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card0/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "UPGRADE"
+
+[node name="TagLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card0/VBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "[DECREE]"
+horizontal_alignment = 2
+
+[node name="DescLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card0/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "DESCRIPTION"
+autowrap_mode = 2
+
+[node name="Card1" type="PanelContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card")
+script = ExtResource("3_carved")
+rim_width = 2
+bottom_lip_height = 4
+accent_highlight = true
+
+[node name="VBox" type="VBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card1"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="TopRow" type="HBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card1/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card1/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "UPGRADE"
+
+[node name="TagLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card1/VBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "[DECREE]"
+horizontal_alignment = 2
+
+[node name="DescLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card1/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "DESCRIPTION"
+autowrap_mode = 2
+
+[node name="Card2" type="PanelContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_card")
+script = ExtResource("3_carved")
+rim_width = 2
+bottom_lip_height = 4
+accent_highlight = true
+
+[node name="VBox" type="VBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card2"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+alignment = 1
+
+[node name="TopRow" type="HBoxContainer" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card2/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TitleLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card2/VBox/TopRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "UPGRADE"
+
+[node name="TagLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card2/VBox/TopRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "[DECREE]"
+horizontal_alignment = 2
+
+[node name="DescLabel" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox/CardsVBox/Card2/VBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "DESCRIPTION"
+autowrap_mode = 2
+
+[node name="FallbackContinueBtn" type="Button" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+visible = false
+custom_minimum_size = Vector2(140, 28)
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
+mouse_filter = 0
+theme_override_font_sizes/font_size = 8
+text = "CONTINUE"
+
+[node name="FooterHint" type="Label" parent="ForgeFrame/ForgeMargin/ForgeVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "AUTO-SAVED · TAP CARD OR BACK + SPACE"
+horizontal_alignment = 1
