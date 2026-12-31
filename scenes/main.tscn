@@ -1,17 +1,20 @@
-[gd_scene load_steps=9 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Theme" path="res://theme/typecast_theme.tres" id="1_theme"]
 [ext_resource type="Script" path="res://scripts/main.gd" id="2_main"]
 [ext_resource type="Script" path="res://scripts/woodcut_panel.gd" id="3_woodcut"]
 [ext_resource type="Script" path="res://scripts/carved_block.gd" id="4_carved"]
 [ext_resource type="FontFile" path="res://assets/fonts/Jacquard12-Regular.ttf" id="5_font_display"]
+[ext_resource type="PackedScene" path="res://scenes/keyboard_deck.tscn" id="6_keyboard_deck"]
+[ext_resource type="Script" path="res://scripts/sound_forge.gd" id="7_sound_forge"]
+[ext_resource type="Script" path="res://scripts/woodcut_slider.gd" id="8_woodcut_slider"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_badge"]
-content_margin_bottom = 3.0
-
-[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_block"]
+content_margin_left = 4.0
+content_margin_top = 1.0
+content_margin_right = 4.0
 content_margin_bottom = 4.0
 
 [node name="Main" type="Control"]
@@ -23,6 +26,9 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = ExtResource("1_theme")
 script = ExtResource("2_main")
+
+[node name="SoundForge" type="Node" parent="."]
+script = ExtResource("7_sound_forge")
 
 [node name="BackdropFill" type="ColorRect" parent="."]
 layout_mode = 1
@@ -198,10 +204,10 @@ theme_override_constants/separation = 4
 alignment = 1
 
 [node name="BadgePlay" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow"]
-custom_minimum_size = Vector2(60, 28)
+custom_minimum_size = Vector2(60, 30)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_badge")
 script = ExtResource("4_carved")
 lip_color = Color(0.862745, 0.901961, 0.878431, 1)
@@ -219,10 +225,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BadgeLoad" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow"]
-custom_minimum_size = Vector2(60, 28)
+custom_minimum_size = Vector2(60, 30)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_badge")
 script = ExtResource("4_carved")
 rim_color = Color(0.427451, 0.482353, 0.462745, 1)
@@ -241,10 +247,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BadgeDial" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow"]
-custom_minimum_size = Vector2(60, 28)
+custom_minimum_size = Vector2(60, 30)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_badge")
 script = ExtResource("4_carved")
 rim_width = 2
@@ -260,10 +266,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BadgeTome" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow"]
-custom_minimum_size = Vector2(60, 28)
+custom_minimum_size = Vector2(60, 30)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_badge")
 script = ExtResource("4_carved")
 rim_width = 2
@@ -279,10 +285,10 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="BadgeQuit" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TopZone/MenuBadgeRow"]
-custom_minimum_size = Vector2(60, 28)
+custom_minimum_size = Vector2(60, 30)
 layout_mode = 2
 size_flags_horizontal = 3
-mouse_filter = 2
+mouse_filter = 0
 theme_override_styles/panel = SubResource("StyleBoxEmpty_badge")
 script = ExtResource("4_carved")
 rim_width = 2
@@ -296,6 +302,422 @@ theme_override_font_sizes/font_size = 8
 text = "QUIT"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="ArenaStubPanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
+visible = false
+custom_minimum_size = Vector2(0, 224)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+script = ExtResource("3_woodcut")
+show_rivets = true
+show_hatching = true
+show_corner_brackets = true
+recessed = true
+
+[node name="ArenaMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="ArenaVBox" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="HeaderRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="ArenaBackBtn" type="Button" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/HeaderRow"]
+custom_minimum_size = Vector2(38, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "<-"
+
+[node name="HeaderTitle" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "TRIAL ARENA"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeaderSpacer" type="Control" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/HeaderRow"]
+custom_minimum_size = Vector2(38, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Divider" type="HSeparator" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Body" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ArenaTitle" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DisplayTitle"
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_colors/font_shadow_color = Color(0.0980392, 0.121569, 0.113725, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("5_font_display")
+theme_override_font_sizes/font_size = 24
+text = "TRIAL ARENA"
+horizontal_alignment = 1
+
+[node name="ArenaSubtitle" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "TRIAL ARENA — PR #3 NEXT"
+horizontal_alignment = 1
+
+[node name="ArenaDesc" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "90S COMBAT, BEAT WINDOW & FROSTBITE"
+horizontal_alignment = 1
+
+[node name="ArenaHint" type="Label" parent="SafeAreaMargin/TomeColumn/ArenaStubPanel/ArenaMargin/ArenaVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "TYPE BACK + SPACE OR TAP <- TO RETURN"
+horizontal_alignment = 1
+
+[node name="DialPanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
+visible = false
+custom_minimum_size = Vector2(0, 224)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+script = ExtResource("3_woodcut")
+show_rivets = true
+show_hatching = false
+show_corner_brackets = true
+recessed = true
+
+[node name="DialMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/DialPanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="DialVBox" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="HeaderRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="DialBackBtn" type="Button" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/HeaderRow"]
+custom_minimum_size = Vector2(38, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "<-"
+
+[node name="HeaderTitle" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "DIAL — SETTINGS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeaderSpacer" type="Control" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/HeaderRow"]
+custom_minimum_size = Vector2(38, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Divider" type="HSeparator" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SfxBox" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="SfxHeader" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/SfxBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SfxName" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/SfxBox/SfxHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "SFX VOLUME"
+
+[node name="SfxValueLabel" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/SfxBox/SfxHeader"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "85%"
+horizontal_alignment = 2
+
+[node name="SfxSlider" type="Control" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/SfxBox"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("8_woodcut_slider")
+min_value = 0.0
+max_value = 1.0
+step = 0.05
+value = 0.85
+
+[node name="HapticsRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="HapticsLabel" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/HapticsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "HAPTICS"
+vertical_alignment = 1
+
+[node name="HapticsToggleBtn" type="Button" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/HapticsRow"]
+custom_minimum_size = Vector2(76, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "ON"
+
+[node name="ShakeRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="ShakeLabel" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/ShakeRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "SCREEN SHAKE"
+vertical_alignment = 1
+
+[node name="ShakeToggleBtn" type="Button" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/ShakeRow"]
+custom_minimum_size = Vector2(76, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "ON"
+
+[node name="BeatBox" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="BeatHeader" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/BeatBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BeatName" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/BeatBox/BeatHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "BEAT OFFSET"
+
+[node name="BeatValueLabel" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/BeatBox/BeatHeader"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "+0 MS"
+horizontal_alignment = 2
+
+[node name="BeatControlRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/BeatBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="BeatMinusBtn" type="Button" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/BeatBox/BeatControlRow"]
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "-"
+
+[node name="BeatSlider" type="Control" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/BeatBox/BeatControlRow"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 0
+script = ExtResource("8_woodcut_slider")
+min_value = -150.0
+max_value = 150.0
+step = 5.0
+value = 0.0
+show_center_notch = true
+
+[node name="BeatPlusBtn" type="Button" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox/BeatBox/BeatControlRow"]
+custom_minimum_size = Vector2(28, 22)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "+"
+
+[node name="FooterHint" type="Label" parent="SafeAreaMargin/TomeColumn/DialPanel/DialMargin/DialVBox"]
+layout_mode = 2
+size_flags_vertical = 10
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "TYPE BACK + SPACE OR TAP <- TO SAVE"
+horizontal_alignment = 1
+
+[node name="TomePanel" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
+visible = false
+custom_minimum_size = Vector2(0, 224)
+layout_mode = 2
+mouse_filter = 0
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+script = ExtResource("3_woodcut")
+show_rivets = true
+show_hatching = true
+show_corner_brackets = true
+recessed = true
+
+[node name="TomeMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/TomePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 12
+
+[node name="TomeVBox" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+
+[node name="HeaderRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="TomeBackBtn" type="Button" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/HeaderRow"]
+custom_minimum_size = Vector2(38, 24)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 8
+text = "<-"
+
+[node name="HeaderTitle" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "TOME — GRIMOIRE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HeaderSpacer" type="Control" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/HeaderRow"]
+custom_minimum_size = Vector2(38, 24)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Divider" type="HSeparator" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Body" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 1
+
+[node name="TomeTitle" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"DisplayTitle"
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_colors/font_shadow_color = Color(0.0980392, 0.121569, 0.113725, 1)
+theme_override_constants/shadow_offset_x = 2
+theme_override_constants/shadow_offset_y = 2
+theme_override_fonts/font = ExtResource("5_font_display")
+theme_override_font_sizes/font_size = 24
+text = "TYPECAST"
+horizontal_alignment = 1
+
+[node name="TomeSubtitle" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "LEAD-TYPE SPELLCASTING ROGUELIKE"
+horizontal_alignment = 1
+
+[node name="ControlsLine1" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "CONTROLS: TYPE + SPACE TO CAST"
+horizontal_alignment = 1
+
+[node name="ControlsLine2" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "RETURN: BACK + SPACE OR TAP <-"
+horizontal_alignment = 1
+
+[node name="CreditsDivider" type="HSeparator" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CreditsTitle" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 8
+text = "FONTS — SIL OFL 1.1"
+horizontal_alignment = 1
+
+[node name="CreditsFonts" type="Label" parent="SafeAreaMargin/TomeColumn/TomePanel/TomeMargin/TomeVBox/Body"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
+theme_override_font_sizes/font_size = 8
+text = "JACQUARD 12  &  SILKSCREEN"
+horizontal_alignment = 1
 
 [node name="MasonryDividerTop" type="TextureRect" parent="SafeAreaMargin/TomeColumn"]
 texture_filter = 1
@@ -349,85 +771,14 @@ theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
 [node name="TypeBlockRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin"]
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 6
 alignment = 1
 
-[node name="TypeBlockT" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow"]
-custom_minimum_size = Vector2(46, 48)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-rim_width = 2
-bottom_lip_height = 4
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow/TypeBlockT"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_font_sizes/font_size = 16
-text = "T"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TypeBlockY" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow"]
-custom_minimum_size = Vector2(46, 48)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-rim_width = 2
-bottom_lip_height = 4
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow/TypeBlockY"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_font_sizes/font_size = 16
-text = "Y"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TypeBlockP" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow"]
-custom_minimum_size = Vector2(46, 48)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-rim_width = 2
-bottom_lip_height = 4
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow/TypeBlockP"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_font_sizes/font_size = 16
-text = "P"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TypeBlockE" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow"]
-custom_minimum_size = Vector2(46, 48)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-rim_width = 2
-bottom_lip_height = 4
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow/TypeBlockE"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_font_sizes/font_size = 16
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="StickCursor" type="ColorRect" parent="SafeAreaMargin/TomeColumn/ComposingStickZone/StickMargin/StickContent/ComposingTrough/TroughMargin/TypeBlockRow"]
-custom_minimum_size = Vector2(8, 30)
+custom_minimum_size = Vector2(6, 26)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -438,7 +789,7 @@ layout_mode = 2
 mouse_filter = 2
 theme_override_colors/font_color = Color(0.427451, 0.482353, 0.462745, 1)
 theme_override_font_sizes/font_size = 8
-text = "STAMP SPACE TO CAST"
+text = "TYPE A SPELL + SPACE"
 horizontal_alignment = 1
 
 [node name="MasonryDividerBottom" type="TextureRect" parent="SafeAreaMargin/TomeColumn"]
@@ -448,484 +799,5 @@ layout_mode = 2
 mouse_filter = 2
 stretch_mode = 3
 
-[node name="TypeTrayZone" type="PanelContainer" parent="SafeAreaMargin/TomeColumn"]
-custom_minimum_size = Vector2(0, 236)
+[node name="KeyboardDeck" parent="SafeAreaMargin/TomeColumn" instance=ExtResource("6_keyboard_deck")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
-script = ExtResource("3_woodcut")
-show_rivets = true
-show_hatching = false
-show_corner_brackets = true
-recessed = true
-fill_override_enabled = true
-fill_override_color = Color(0.0980392, 0.121569, 0.113725, 1)
-
-[node name="TrayMargin" type="MarginContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 14
-
-[node name="TrayContent" type="VBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 7
-alignment = 1
-
-[node name="TrayRow1" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 3
-alignment = 1
-
-[node name="KeyQ" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyQ"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "Q"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyW" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyW"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "W"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyE" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyE"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "E"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyR" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyR"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "R"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyT" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyT"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "T"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyY" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyY"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "Y"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyU" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyU"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "U"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyI" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyI"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "I"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyO" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyO"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "O"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyP" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-lip_color = Color(0.862745, 0.901961, 0.878431, 1)
-rim_width = 2
-accent_highlight = true
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow1/KeyP"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "P"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TrayRow2" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 3
-alignment = 1
-
-[node name="KeyA" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyA"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "A"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyS" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyS"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "S"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyD" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyD"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "D"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyF" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyF"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "F"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyG" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyG"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "G"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyH" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyH"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "H"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyJ" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyJ"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "J"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyK" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyK"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "K"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyL" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow2/KeyL"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "L"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="TrayRow3" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 3
-alignment = 1
-
-[node name="Row3PadL" type="Control" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(13, 0)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="KeyZ" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyZ"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "Z"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyX" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyX"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "X"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyC" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyC"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "C"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyV" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyV"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "V"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyB" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyB"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "B"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyN" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyN"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "N"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyM" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(29, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyM"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "M"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="KeyBackspace" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3"]
-custom_minimum_size = Vector2(48, 38)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/TrayRow3/KeyBackspace"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_font_sizes/font_size = 16
-text = "<-"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="SpaceRow" type="HBoxContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent"]
-layout_mode = 2
-mouse_filter = 2
-alignment = 1
-
-[node name="KeySpace" type="PanelContainer" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/SpaceRow"]
-custom_minimum_size = Vector2(184, 36)
-layout_mode = 2
-mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
-script = ExtResource("4_carved")
-rim_width = 2
-bottom_lip_height = 4
-space_ornaments = true
-
-[node name="Label" type="Label" parent="SafeAreaMargin/TomeColumn/TypeTrayZone/TrayMargin/TrayContent/SpaceRow/KeySpace"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
-theme_override_font_sizes/font_size = 8
-text = "SPACE"
-horizontal_alignment = 1
-vertical_alignment = 1

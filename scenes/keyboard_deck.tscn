@@ -1,0 +1,511 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/keyboard_deck.gd" id="1_deck_script"]
+[ext_resource type="Script" path="res://scripts/woodcut_panel.gd" id="2_woodcut"]
+[ext_resource type="Script" path="res://scripts/carved_block.gd" id="3_carved"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_panel"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_block"]
+content_margin_bottom = 4.0
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_space"]
+content_margin_bottom = 5.0
+
+[node name="KeyboardDeck" type="Control"]
+custom_minimum_size = Vector2(340, 236)
+layout_mode = 2
+mouse_filter = 0
+script = ExtResource("1_deck_script")
+
+[node name="TrayFrame" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_panel")
+script = ExtResource("2_woodcut")
+show_rivets = true
+show_hatching = false
+show_corner_brackets = true
+recessed = true
+fill_override_enabled = true
+fill_override_color = Color(0.0980392, 0.121569, 0.113725, 1)
+
+[node name="TrayMargin" type="MarginContainer" parent="TrayFrame"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 16
+
+[node name="TrayContent" type="VBoxContainer" parent="TrayFrame/TrayMargin"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 7
+alignment = 1
+
+[node name="TrayRow1" type="HBoxContainer" parent="TrayFrame/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="KeyQ" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyQ"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "Q"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyW" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyW"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "W"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyE" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyE"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "E"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyR" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyR"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "R"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyT" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyT"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "T"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyY" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyY"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "Y"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyU" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyU"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "U"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyI" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyI"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "I"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyO" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyO"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "O"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyP" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow1/KeyP"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "P"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TrayRow2" type="HBoxContainer" parent="TrayFrame/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="KeyA" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyA"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyS" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyS"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "S"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyD" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyD"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "D"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyF" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyF"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "F"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyG" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyG"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "G"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyH" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyH"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "H"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyJ" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyJ"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "J"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyK" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyK"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "K"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyL" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow2/KeyL"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "L"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TrayRow3" type="HBoxContainer" parent="TrayFrame/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 3
+alignment = 1
+
+[node name="Row3PadL" type="Control" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="KeyZ" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyZ"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "Z"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyX" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyX"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyC" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyC"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "C"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyV" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyV"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "V"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyB" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyB"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyN" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyN"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "N"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyM" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(28, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyM"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "M"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="KeyBackspace" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3"]
+custom_minimum_size = Vector2(48, 39)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_block")
+script = ExtResource("3_carved")
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/TrayRow3/KeyBackspace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 16
+text = "<-"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpaceRow" type="HBoxContainer" parent="TrayFrame/TrayMargin/TrayContent"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+
+[node name="KeySpace" type="PanelContainer" parent="TrayFrame/TrayMargin/TrayContent/SpaceRow"]
+custom_minimum_size = Vector2(216, 44)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxEmpty_space")
+script = ExtResource("3_carved")
+rim_width = 2
+bottom_lip_height = 5
+space_ornaments = true
+
+[node name="Label" type="Label" parent="TrayFrame/TrayMargin/TrayContent/SpaceRow/KeySpace"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.862745, 0.901961, 0.878431, 1)
+theme_override_font_sizes/font_size = 16
+text = "SPACE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SparkLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
